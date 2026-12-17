@@ -1,10 +1,11 @@
-const CACHE_NAME = "imtech-mc-v4";
+const CACHE_NAME = "imtech-mc-v5";
 const ASSETS = [
   "/",
   "/index.html",
   "/styles.css",
   "/script.js",
   "/manifest.webmanifest",
+  "/campus-bg.jpg",
   "/icon-192.png",
   "/icon-512.png",
 ];
