@@ -514,6 +514,130 @@
     });
   }
 
+  // -------------------------------------------------------
+  // Slide submission (1 day before -> Drive + Sheet link)
+  // -------------------------------------------------------
+  const slidesForm = document.getElementById("slides-form");
+  const slidesPrnInput = document.getElementById("slides-prn");
+  const slidesFileInput = document.getElementById("slides-file");
+  const slidesStatusEl = document.getElementById("slides-status");
+  const slidesSubmitBtn = document.getElementById("slides-submit-btn");
+
+  function setSlidesStatus(message, type) {
+    if (!slidesStatusEl) return;
+    slidesStatusEl.textContent = message;
+    slidesStatusEl.classList.remove("is-error", "is-success");
+    if (type === "error") slidesStatusEl.classList.add("is-error");
+    if (type === "success") slidesStatusEl.classList.add("is-success");
+  }
+
+  if (slidesPrnInput) {
+    slidesPrnInput.addEventListener("blur", () => {
+      slidesPrnInput.value = normalizePrn(slidesPrnInput.value);
+    });
+  }
+
+  if (slidesForm) {
+    slidesForm.addEventListener("input", (e) => {
+      if (e.target && e.target.matches("input")) {
+        clearFieldError(e.target);
+      }
+    });
+
+    slidesForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearFieldError(slidesPrnInput);
+      clearFieldError(slidesFileInput);
+
+      const prn = normalizePrn(slidesPrnInput.value);
+      slidesPrnInput.value = prn;
+      const file = slidesFileInput.files && slidesFileInput.files[0];
+
+      if (!PRN_REGEX.test(prn)) {
+        setFieldError(slidesPrnInput, "Use 12-char PRN format (e.g. 2126PMIM1039).");
+        slidesPrnInput.focus();
+        setSlidesStatus("Enter a valid registered PRN.", "error");
+        return;
+      }
+
+      if (!file) {
+        setFieldError(slidesFileInput, "Please select a .pdf, .ppt, or .pptx file.");
+        slidesFileInput.focus();
+        setSlidesStatus("Select your presentation file.", "error");
+        return;
+      }
+
+      const lowerName = file.name.toLowerCase();
+      if (!/\.(pdf|ppt|pptx)$/.test(lowerName)) {
+        setFieldError(slidesFileInput, "Only .pdf, .ppt, or .pptx files are allowed.");
+        setSlidesStatus("Unsupported file type.", "error");
+        return;
+      }
+
+      if (file.size > 15 * 1024 * 1024) {
+        setFieldError(slidesFileInput, "File must be 15 MB or smaller.");
+        setSlidesStatus("File size exceeds 15 MB.", "error");
+        return;
+      }
+
+      if (slidesSubmitBtn) {
+        slidesSubmitBtn.disabled = true;
+        slidesSubmitBtn.textContent = "Uploading...";
+      }
+      setSlidesStatus("Uploading slides to Drive...", "");
+
+      try {
+        const fileBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const raw = String(reader.result || "");
+            const idx = raw.indexOf(",");
+            resolve(idx >= 0 ? raw.slice(idx + 1) : raw);
+          };
+          reader.onerror = () => reject(new Error("Could not read file."));
+          reader.readAsDataURL(file);
+        });
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadSlides",
+            prn,
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            fileBase64,
+          }),
+        });
+
+        const result = await res.json();
+        if (!res.ok || !result || result.ok !== true) {
+          setSlidesStatus(
+            (result && result.error) || "Could not upload slides. Please try again.",
+            "error"
+          );
+          return;
+        }
+
+        setSlidesStatus(
+          `Slides uploaded for "${result.teamName}" (${result.fileName}). Status: Pending Review.`,
+          "success"
+        );
+        slidesForm.reset();
+      } catch (err) {
+        setSlidesStatus(
+          "Network error while uploading slides. Please try again.",
+          "error"
+        );
+      } finally {
+        if (slidesSubmitBtn) {
+          slidesSubmitBtn.disabled = false;
+          slidesSubmitBtn.textContent = "Upload slides";
+        }
+      }
+    });
+  }
+
   // Register PWA Service Worker
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

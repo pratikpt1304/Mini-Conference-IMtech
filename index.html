@@ -52,6 +52,7 @@
         <a href="#tracks">Tracks</a>
         <a href="#rules">Rules</a>
         <a href="#schedule">Schedule</a>
+        <a href="#slides">Slides</a>
         <a href="#contact">Contact</a>
       </div>
 
@@ -576,6 +577,55 @@
               </button>
             </div>
             <pre id="receipt-text" class="receipt-text"></pre>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Slide Submission -->
+    <section id="slides" class="section" aria-labelledby="slides-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Slides · 1 Day Before</p>
+          <h2 id="slides-title" class="section-title">Submit your slides.</h2>
+          <p class="section-lead">
+            Upload your presentation (10 slides max, <code>.pdf</code>, <code>.ppt</code>, or
+            <code>.pptx</code>, up to 15 MB). Registered teams only—re-uploading replaces your previous submission.
+          </p>
+        </div>
+
+        <form id="slides-form" class="glass-card form-card" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="slides-prn">Registered member PRN</label>
+              <input
+                id="slides-prn"
+                name="slidesPrn"
+                type="text"
+                placeholder="e.g. 2126PMIM1039"
+                autocapitalize="characters"
+                maxlength="12"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="slides-file">Presentation file (max 10 slides)</label>
+              <input
+                id="slides-file"
+                name="slidesFile"
+                type="file"
+                accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p id="slides-status" class="form-status" role="status" aria-live="polite"></p>
+            <button type="submit" id="slides-submit-btn" class="btn btn-primary btn-submit">
+              Upload slides
+            </button>
           </div>
         </form>
       </div>

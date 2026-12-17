@@ -808,6 +808,11 @@ textarea {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+input[type="file"] {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
 input[readonly] {
   opacity: 0.8;
   cursor: default;
@@ -821,7 +826,12 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.18);
 }
 
-[data-theme="dark"] input[readonly] {
+[data-theme="dark"] input[type="file"] {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+input[readonly] {
   opacity: 0.8;
   cursor: default;
 }

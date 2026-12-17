@@ -9,6 +9,7 @@
  */
 
 const SHEET_NAME = "Registrations";
+const SLIDES_FOLDER_NAME = "IMTech Mini Conference Slides";
 const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
 
 const HEADERS = [
@@ -22,10 +23,12 @@ const HEADERS = [
   "Project Title",
   "Abstract",
   "Timestamp",
+  "Slides Link",
+  "Slide Status",
 ];
 
 // Generous column widths (px) so nothing looks squished
-const COL_WIDTHS = [180, 120, 220, 150, 130, 230, 140, 220, 340, 190];
+const COL_WIDTHS = [180, 120, 220, 150, 130, 230, 140, 220, 340, 190, 260, 140];
 
 // Zero-indexed column for PRN in HEADERS (Column D)
 const PRN_COL_INDEX = 3;
@@ -59,8 +62,89 @@ function getOrCreateSheet() {
     for (let c = 0; c < COL_WIDTHS.length; c++) {
       sheet.setColumnWidth(c + 1, COL_WIDTHS[c]);
     }
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    // Upgrade existing 10-column sheet with Slides Link & Slide Status
+    sheet.getRange(1, 11, 1, 2).setValues([["Slides Link", "Slide Status"]])
+      .setFontWeight("bold")
+      .setBackground("#EEF2F7")
+      .setVerticalAlignment("middle");
+    sheet.setColumnWidth(11, COL_WIDTHS[10]);
+    sheet.setColumnWidth(12, COL_WIDTHS[11]);
   }
   return sheet;
+}
+
+function getOrCreateSlidesFolder() {
+  const folders = DriveApp.getFoldersByName(SLIDES_FOLDER_NAME);
+  if (folders.hasNext()) {
+    return folders.next();
+  }
+  return DriveApp.createFolder(SLIDES_FOLDER_NAME);
+}
+
+function handleSlideUpload(data) {
+  const prn = String(data.prn || "").trim().toUpperCase();
+  const rawName = String(data.fileName || "slides.pdf").trim();
+  const mimeType = String(data.mimeType || "application/octet-stream");
+  const fileBase64 = String(data.fileBase64 || "");
+
+  if (!PRN_REGEX.test(prn)) {
+    return jsonResponse({ ok: false, error: "Invalid PRN format." });
+  }
+  if (!fileBase64) {
+    return jsonResponse({ ok: false, error: "No file data received." });
+  }
+
+  const sheet = getOrCreateSheet();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return jsonResponse({
+      ok: false,
+      error: "PRN " + prn + " is not registered yet. Please register your team first.",
+    });
+  }
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  let matchedIdx = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][PRN_COL_INDEX] || "").trim().toUpperCase() === prn) {
+      matchedIdx = i;
+      break;
+    }
+  }
+
+  if (matchedIdx === -1) {
+    return jsonResponse({
+      ok: false,
+      error: "PRN " + prn + " is not registered yet. Please register your team first.",
+    });
+  }
+
+  // Walk up to the team's top row (where Team Name is non-empty)
+  let topIdx = matchedIdx;
+  while (topIdx > 0 && !String(rows[topIdx][0] || "").trim()) {
+    topIdx--;
+  }
+
+  const teamName = String(rows[topIdx][0] || "Team").trim();
+  const track = String(rows[topIdx][6] || "Track").trim().replace("/", "-");
+  const extMatch = rawName.match(/\.(pdf|pptx|ppt)$/i);
+  const ext = extMatch ? extMatch[0].toLowerCase() : ".pdf";
+  const safeFileName = (track + " - " + teamName + " - " + prn + ext).replace(/[\\/:*?"<>|]/g, "-");
+
+  const bytes = Utilities.base64Decode(fileBase64);
+  const blob = Utilities.newBlob(bytes, mimeType, safeFileName);
+  const folder = getOrCreateSlidesFolder();
+  const file = folder.createFile(blob);
+
+  const sheetRowNum = topIdx + 2;
+  sheet.getRange(sheetRowNum, 11, 1, 2).setValues([[file.getUrl(), "Pending Review"]]);
+
+  return jsonResponse({
+    ok: true,
+    teamName: teamName,
+    fileName: safeFileName,
+  });
 }
 
 function doPost(e) {
@@ -80,6 +164,10 @@ function doPost(e) {
     }
 
     const data = JSON.parse(e.postData.contents);
+    if (data && data.action === "uploadSlides") {
+      return handleSlideUpload(data);
+    }
+
     const members = Array.isArray(data.members) ? data.members : [];
 
     if (members.length < 3 || members.length > 4) {
@@ -165,6 +253,8 @@ function doPost(e) {
         projectTitle,
         abstractText,
         timestamp,
+        "",
+        "",
       ],
       [
         "",
@@ -177,12 +267,16 @@ function doPost(e) {
         "",
         "",
         "",
+        "",
+        "",
       ],
       [
         "",
         "",
         "3. " + normalizedMembers[2].name,
         normalizedMembers[2].prn,
+        "",
+        "",
         "",
         "",
         "",
@@ -204,11 +298,13 @@ function doPost(e) {
         "",
         "",
         "",
+        "",
+        "",
       ]);
     }
 
     // Blank separator row between teams
-    rows.push(["", "", "", "", "", "", "", "", "", ""]);
+    rows.push(["", "", "", "", "", "", "", "", "", "", "", ""]);
 
     const startRow = sheet.getLastRow() + 1;
     const blockRange = sheet.getRange(startRow, 1, rows.length, HEADERS.length);
