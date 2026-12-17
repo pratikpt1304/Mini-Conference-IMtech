@@ -255,11 +255,7 @@ function generateEvaluationSheets() {
   }
 
   const data = regSheet.getRange(2, 1, regSheet.getLastRow() - 1, HEADERS.length).getValues();
-  const teamsByTrack = {
-    "AI/ML": [],
-    "Web/App": [],
-    "Open Innovation": [],
-  };
+  const teams = [];
 
   let currentTeam = null;
   for (let r = 0; r < data.length; r++) {
@@ -276,10 +272,7 @@ function generateEvaluationSheets() {
         projectTitle: projectTitle,
         members: [],
       };
-      if (!teamsByTrack[currentTeam.track]) {
-        teamsByTrack[currentTeam.track] = [];
-      }
-      teamsByTrack[currentTeam.track].push(currentTeam);
+      teams.push(currentTeam);
     }
 
     if (currentTeam && memberName) {
@@ -291,8 +284,15 @@ function generateEvaluationSheets() {
     }
   }
 
+  // Remove old separate track tabs if present
+  ["Eval - AI-ML", "Eval - Web-App", "Eval - Open Innovation"].forEach((oldName) => {
+    const oldSheet = ss.getSheetByName(oldName);
+    if (oldSheet) ss.deleteSheet(oldSheet);
+  });
+
   const evalHeaders = [
     "Sr.",
+    "Track",
     "Team Name",
     "Project Title",
     "Team Members (PRN)",
@@ -304,77 +304,75 @@ function generateEvaluationSheets() {
     "Total (100)",
     "Remarks",
   ];
-  const evalWidths = [45, 160, 190, 290, 100, 100, 100, 105, 85, 95, 180];
+  const evalWidths = [45, 130, 160, 190, 290, 100, 100, 100, 105, 85, 95, 180];
 
-  Object.keys(teamsByTrack).forEach((trackName) => {
-    const teams = teamsByTrack[trackName];
-    const tabName = "Eval - " + trackName.replace("/", "-");
-    let evalSheet = ss.getSheetByName(tabName);
-    if (evalSheet) {
-      evalSheet.clear();
-    } else {
-      evalSheet = ss.insertSheet(tabName);
-    }
+  const tabName = "Judge Evaluation";
+  let evalSheet = ss.getSheetByName(tabName);
+  if (evalSheet) {
+    evalSheet.clear();
+  } else {
+    evalSheet = ss.insertSheet(tabName);
+  }
 
-    // Title banner
-    evalSheet.getRange(1, 1, 1, evalHeaders.length).merge();
-    evalSheet
-      .getRange(1, 1)
-      .setValue("IMTech Mini Conference · Sanjivani University — Judge Evaluation (" + trackName + ")")
-      .setFontWeight("bold")
-      .setFontSize(12)
-      .setBackground("#1D1D1F")
-      .setFontColor("#FFFFFF")
-      .setVerticalAlignment("middle");
-    evalSheet.setRowHeight(1, 36);
+  // Title banner
+  evalSheet.getRange(1, 1, 1, evalHeaders.length).merge();
+  evalSheet
+    .getRange(1, 1)
+    .setValue("IMTech Mini Conference · Sanjivani University — Judge Evaluation Sheet")
+    .setFontWeight("bold")
+    .setFontSize(12)
+    .setBackground("#1D1D1F")
+    .setFontColor("#FFFFFF")
+    .setVerticalAlignment("middle");
+  evalSheet.setRowHeight(1, 36);
 
-    // Column headers
-    evalSheet.getRange(2, 1, 1, evalHeaders.length).setValues([evalHeaders]);
-    evalSheet
-      .getRange(2, 1, 1, evalHeaders.length)
-      .setFontWeight("bold")
-      .setBackground("#EEF2F7")
+  // Column headers
+  evalSheet.getRange(2, 1, 1, evalHeaders.length).setValues([evalHeaders]);
+  evalSheet
+    .getRange(2, 1, 1, evalHeaders.length)
+    .setFontWeight("bold")
+    .setBackground("#EEF2F7")
+    .setWrap(true)
+    .setVerticalAlignment("middle")
+    .setHorizontalAlignment("center");
+  evalSheet.setRowHeight(2, 34);
+  evalSheet.setFrozenRows(2);
+
+  if (teams.length > 0) {
+    const rows = teams.map((t, idx) => {
+      const rowNum = idx + 3;
+      return [
+        idx + 1,
+        t.track,
+        t.teamName,
+        t.projectTitle,
+        t.members.join("\n"),
+        "",
+        "",
+        "",
+        "",
+        "",
+        "=IF(COUNTA(F" + rowNum + ":J" + rowNum + ")=0,\"\",SUM(F" + rowNum + ":J" + rowNum + "))",
+        "",
+      ];
+    });
+
+    const bodyRange = evalSheet.getRange(3, 1, rows.length, evalHeaders.length);
+    bodyRange
+      .setValues(rows)
       .setWrap(true)
       .setVerticalAlignment("middle")
-      .setHorizontalAlignment("center");
-    evalSheet.setRowHeight(2, 34);
-    evalSheet.setFrozenRows(2);
+      .setBorder(true, true, true, true, true, true);
+    evalSheet.getRange(3, 1, rows.length, 2).setHorizontalAlignment("center");
+    evalSheet.getRange(3, 6, rows.length, 6).setHorizontalAlignment("center");
+    evalSheet.setRowHeights(3, rows.length, 76);
+  }
 
-    if (teams.length > 0) {
-      const rows = teams.map((t, idx) => {
-        const rowNum = idx + 3;
-        return [
-          idx + 1,
-          t.teamName,
-          t.projectTitle,
-          t.members.join("\n"),
-          "",
-          "",
-          "",
-          "",
-          "",
-          "=IF(COUNTA(E" + rowNum + ":I" + rowNum + ")=0,\"\",SUM(E" + rowNum + ":I" + rowNum + "))",
-          "",
-        ];
-      });
-
-      const bodyRange = evalSheet.getRange(3, 1, rows.length, evalHeaders.length);
-      bodyRange
-        .setValues(rows)
-        .setWrap(true)
-        .setVerticalAlignment("middle")
-        .setBorder(true, true, true, true, true, true);
-      evalSheet.getRange(3, 1, rows.length, 1).setHorizontalAlignment("center");
-      evalSheet.getRange(3, 5, rows.length, 6).setHorizontalAlignment("center");
-      evalSheet.setRowHeights(3, rows.length, 76);
-    }
-
-    for (let c = 0; c < evalWidths.length; c++) {
-      evalSheet.setColumnWidth(c + 1, evalWidths[c]);
-    }
-  });
+  for (let c = 0; c < evalWidths.length; c++) {
+    evalSheet.setColumnWidth(c + 1, evalWidths[c]);
+  }
 
   SpreadsheetApp.getUi().alert(
-    "Judge Evaluation tabs created (Eval - AI-ML, Eval - Web-App, Eval - Open Innovation). Use Ctrl+P (Landscape, Fit to width) to print hard copies or enter scores directly for soft copy!"
+    "Single 'Judge Evaluation' sheet created! Use Ctrl+P (Landscape, Fit to width) to print hard copies or enter scores directly for soft copy."
   );
 }
