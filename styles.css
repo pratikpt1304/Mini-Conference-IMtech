@@ -87,12 +87,13 @@ body {
   pointer-events: none;
   z-index: -1;
   overflow: hidden;
+  contain: strict;
 }
 
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
+  filter: blur(72px);
 }
 
 .orb-1 {
@@ -101,7 +102,6 @@ body {
   top: -80px;
   right: -80px;
   background: var(--orb-1);
-  animation: orbFloat 18s ease-in-out infinite alternate;
 }
 
 .orb-2 {
@@ -110,16 +110,6 @@ body {
   bottom: 10%;
   left: -120px;
   background: var(--orb-2);
-  animation: orbFloat 22s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes orbFloat {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(-24px, 28px, 0) scale(1.08);
-  }
 }
 
 .container {
@@ -326,6 +316,7 @@ body {
   justify-content: center;
   min-height: 260px;
   perspective: 1100px;
+  contain: layout style;
 }
 
 .scene-3d {
@@ -382,9 +373,7 @@ body {
   background: var(--glass-bg);
   border: 1.5px solid var(--glass-border);
   border-radius: 22px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: var(--glass-highlight), 0 0 28px rgba(0, 102, 204, 0.12);
+  box-shadow: var(--glass-highlight), 0 0 24px rgba(0, 102, 204, 0.12);
   backface-visibility: visible;
 }
 
@@ -409,8 +398,6 @@ body {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-highlight);
-  backdrop-filter: blur(var(--blur));
-  -webkit-backdrop-filter: blur(var(--blur));
   white-space: nowrap;
 }
 
@@ -577,13 +564,11 @@ body {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(var(--blur)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+  backdrop-filter: blur(var(--blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
   box-shadow: var(--glass-shadow), var(--glass-highlight);
   padding: 26px;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -1022,14 +1007,14 @@ textarea[aria-invalid="true"] {
 
 .reveal {
   opacity: 0;
-  transform: perspective(1000px) translate3d(0, 26px, -24px) rotateX(6deg);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+  transform: translate3d(0, 0, 0);
 }
 
 .rubric-bar > span {
