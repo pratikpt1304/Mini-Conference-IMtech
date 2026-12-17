@@ -80,7 +80,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Campus twilight backdrop, scrim, subtle 34px grid & ambient orbs */
+/* Ambient orbs so frosted glass blur is visibly rich */
 .ambient-bg {
   position: fixed;
   inset: 0;
@@ -88,55 +88,6 @@ body {
   z-index: -1;
   overflow: hidden;
   contain: strict;
-}
-
-.bg-photo {
-  position: absolute;
-  inset: 0;
-  background: url("campus-bg.jpg") center / cover no-repeat;
-  opacity: 0.22;
-  transition: opacity 0.4s ease;
-}
-
-[data-theme="dark"] .bg-photo {
-  opacity: 0.48;
-}
-
-.bg-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    rgba(245, 243, 238, 0.88) 0%,
-    rgba(245, 243, 238, 0.72) 45%,
-    rgba(245, 243, 238, 0.9) 100%
-  );
-}
-
-[data-theme="dark"] .bg-scrim {
-  background: linear-gradient(
-    120deg,
-    rgba(0, 0, 0, 0.68) 0%,
-    rgba(8, 10, 16, 0.42) 45%,
-    rgba(0, 0, 0, 0.72) 100%
-  );
-}
-
-.bg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(29, 29, 31, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(29, 29, 31, 0.045) 1px, transparent 1px);
-  background-size: 34px 34px;
-  -webkit-mask-image: radial-gradient(circle at 30% 25%, #000, transparent 78%);
-  mask-image: radial-gradient(circle at 30% 25%, #000, transparent 78%);
-}
-
-[data-theme="dark"] .bg-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
 }
 
 .orb {
