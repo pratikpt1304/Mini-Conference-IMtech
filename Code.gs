@@ -1,40 +1,30 @@
 /**
  * IMTech Mini Conference — Google Apps Script Web App
  *
- * Setup:
- * 1. Create a private Google Sheet (shared only with organisers).
- * 2. Open Extensions -> Apps Script, paste this file into Code.gs, and save.
- * 3. Deploy -> New deployment -> Web app:
- *    - Execute as: Me
- *    - Who has access: Anyone
- * 4. Copy the Web App URL into APPS_SCRIPT_URL in script.js.
+ * Saves each team in a clean vertical block in the "Registrations" sheet:
+ * - Top row: Team & Leader details + Member 1 (Leader)
+ * - Next rows: Member 2, Member 3, Member 4 (or "None") stacked one below another
+ * - Blank separator row between teams
  */
 
 const SHEET_NAME = "Registrations";
 const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
 
 const HEADERS = [
-  "Timestamp",
   "Team Name",
   "Class",
-  "Leader Name",
+  "Member Name",
+  "PRN",
   "Phone",
   "Email",
   "Track",
   "Project Title",
   "Abstract",
-  "Member 1 Name",
-  "Member 1 PRN",
-  "Member 2 Name",
-  "Member 2 PRN",
-  "Member 3 Name",
-  "Member 3 PRN",
-  "Member 4 Name",
-  "Member 4 PRN",
+  "Timestamp",
 ];
 
-// Zero-indexed columns for Member 1..4 PRNs in HEADERS
-const PRN_COL_INDICES = [10, 12, 14, 16];
+// Zero-indexed column for PRN in HEADERS (Column D)
+const PRN_COL_INDEX = 3;
 
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
@@ -55,6 +45,7 @@ function getOrCreateSheet() {
   }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -86,7 +77,7 @@ function doPost(e) {
       });
     }
 
-    const normalizedPrns = [];
+    const normalizedMembers = [];
     const seenInPayload = {};
     for (let i = 0; i < members.length; i++) {
       const name = String(members[i].name || "").trim();
@@ -104,39 +95,33 @@ function doPost(e) {
         });
       }
       seenInPayload[prn] = true;
-      normalizedPrns.push({ name: name, prn: prn });
+      normalizedMembers.push({ name: name, prn: prn });
     }
 
     const sheet = getOrCreateSheet();
     const lastRow = sheet.getLastRow();
 
-    // Check if any submitted PRN already exists in any of the 4 PRN columns
+    // Check if any submitted PRN already exists in the PRN column
     if (lastRow > 1) {
-      const existingValues = sheet
-        .getRange(2, 1, lastRow - 1, HEADERS.length)
+      const existingPrns = sheet
+        .getRange(2, PRN_COL_INDEX + 1, lastRow - 1, 1)
         .getValues();
       const registeredPrns = {};
 
-      for (let r = 0; r < existingValues.length; r++) {
-        for (let c = 0; c < PRN_COL_INDICES.length; c++) {
-          const cellVal = String(
-            existingValues[r][PRN_COL_INDICES[c]] || ""
-          )
-            .trim()
-            .toUpperCase();
-          if (cellVal && cellVal !== "NONE") {
-            registeredPrns[cellVal] = true;
-          }
+      for (let r = 0; r < existingPrns.length; r++) {
+        const cellVal = String(existingPrns[r][0] || "").trim().toUpperCase();
+        if (cellVal && cellVal !== "NONE") {
+          registeredPrns[cellVal] = true;
         }
       }
 
-      for (let i = 0; i < normalizedPrns.length; i++) {
-        if (registeredPrns[normalizedPrns[i].prn]) {
+      for (let i = 0; i < normalizedMembers.length; i++) {
+        if (registeredPrns[normalizedMembers[i].prn]) {
           return jsonResponse({
             ok: false,
             error:
               "PRN " +
-              normalizedPrns[i].prn +
+              normalizedMembers[i].prn +
               " is already registered in another team.",
           });
         }
@@ -144,35 +129,78 @@ function doPost(e) {
     }
 
     const timestamp = new Date().toISOString();
-    const m4 = normalizedPrns[3] || { name: "None", prn: "None" };
+    const teamName = String(data.teamName || "").trim();
+    const phone = String(data.phone || "").trim();
+    const email = String(data.email || "").trim();
+    const track = String(data.track || "").trim();
+    const projectTitle = String(data.projectTitle || "").trim();
+    const abstractText = String(data.abstract || "").trim();
 
-    const row = [
-      timestamp,
-      String(data.teamName || "").trim(),
-      "FY I.M.Tech",
-      String(data.leaderName || "").trim(),
-      String(data.phone || "").trim(),
-      String(data.email || "").trim(),
-      String(data.track || "").trim(),
-      String(data.projectTitle || "").trim(),
-      String(data.abstract || "").trim(),
-      normalizedPrns[0].name,
-      normalizedPrns[0].prn,
-      normalizedPrns[1].name,
-      normalizedPrns[1].prn,
-      normalizedPrns[2].name,
-      normalizedPrns[2].prn,
-      m4.name,
-      m4.prn,
+    // Build vertical team block:
+    // Row 1: Team & Leader info + Member 1 (Leader)
+    // Rows 2..4: Remaining members stacked one below another ("None" if no 4th member)
+    // Final row: Blank separator row
+    const rows = [
+      [
+        teamName,
+        "FY I.M.Tech",
+        "1. " + normalizedMembers[0].name + " (Leader)",
+        normalizedMembers[0].prn,
+        phone,
+        email,
+        track,
+        projectTitle,
+        abstractText,
+        timestamp,
+      ],
+      [
+        "",
+        "",
+        "2. " + normalizedMembers[1].name,
+        normalizedMembers[1].prn,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ],
+      [
+        "",
+        "",
+        "3. " + normalizedMembers[2].name,
+        normalizedMembers[2].prn,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ],
+      [
+        "",
+        "",
+        normalizedMembers[3] ? "4. " + normalizedMembers[3].name : "4. None",
+        normalizedMembers[3] ? normalizedMembers[3].prn : "None",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ],
+      ["", "", "", "", "", "", "", "", "", ""],
     ];
 
-    sheet.appendRow(row);
+    const startRow = sheet.getLastRow() + 1;
+    sheet.getRange(startRow, 1, rows.length, HEADERS.length).setValues(rows);
+    sheet.getRange(startRow, 1, 1, HEADERS.length).setFontWeight("bold");
 
     return jsonResponse({
       ok: true,
-      teamName: row[1],
-      track: row[6],
-      memberCount: normalizedPrns.length,
+      teamName: teamName,
+      track: track,
+      memberCount: normalizedMembers.length,
       timestamp: timestamp,
     });
   } catch (err) {
