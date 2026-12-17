@@ -124,7 +124,7 @@ function doPost(e) {
           )
             .trim()
             .toUpperCase();
-          if (cellVal) {
+          if (cellVal && cellVal !== "NONE") {
             registeredPrns[cellVal] = true;
           }
         }
@@ -144,7 +144,7 @@ function doPost(e) {
     }
 
     const timestamp = new Date().toISOString();
-    const m4 = normalizedPrns[3] || { name: "", prn: "" };
+    const m4 = normalizedPrns[3] || { name: "None", prn: "None" };
 
     const row = [
       timestamp,
