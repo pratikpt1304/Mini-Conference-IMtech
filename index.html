@@ -8,6 +8,18 @@
     name="description"
     content="One-page site for the IMTech Mini Conference at Sanjivani University — compulsory for FY I.M.Tech students, teams of 3–4."
   />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Sanjivani University · IMTech" />
+  <meta property="og:title" content="IMTech Mini Conference · Sanjivani University" />
+  <meta
+    property="og:description"
+    content="Official registration & info site for FY I.M.Tech students (teams of 3–4). 6 min talk + 2 min Q&A."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230066CC'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='26' font-weight='700'%3EIM%3C/text%3E%3C/svg%3E"
+  />
   <script>
     // Default to dark theme unless user explicitly chose light
     (function () {
@@ -68,7 +80,7 @@
           <p class="hero-meta">
             <span class="meta-pill"><strong>Date:</strong> [DATE]</span>
             <span class="meta-pill">Venue announced on event day</span>
-            <span class="meta-pill">Closes: <strong>[LAST DATE]</strong></span>
+            <span class="meta-pill" id="deadline-pill">Closes: <strong>[LAST DATE]</strong></span>
           </p>
           <p class="hero-subtitle">
             Build, present, and defend an original project with your team in a
@@ -551,7 +563,49 @@
               Submit registration
             </button>
           </div>
+
+          <div id="receipt-card" class="receipt-card" hidden>
+            <div class="receipt-header">
+              <div>
+                <p class="section-kicker">Confirmation</p>
+                <h3>Registration Receipt</h3>
+              </div>
+              <button type="button" id="copy-receipt-btn" class="btn btn-secondary btn-sm">
+                Copy receipt
+              </button>
+            </div>
+            <pre id="receipt-text" class="receipt-text"></pre>
+          </div>
         </form>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">FAQ</p>
+          <h2 id="faq-title" class="section-title">Quick answers.</h2>
+        </div>
+
+        <div class="glass-card faq-card">
+          <details class="faq-item">
+            <summary>Can we change team members after registration closes?</summary>
+            <p>No. Team rosters are locked once registration closes on <strong>[LAST DATE]</strong>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can one student be part of more than one team?</summary>
+            <p>No. Each FY I.M.Tech student can register in only one team (3–4 members per team).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are AI tools like ChatGPT or Copilot allowed?</summary>
+            <p>Your project must be original work. If you use any AI tools, you must clearly disclose them.</p>
+          </details>
+          <details class="faq-item">
+            <summary>When is the venue announced and when are slides due?</summary>
+            <p>The venue is announced on event day (<strong>[DATE]</strong>). Presentation slides (10 slides max) must be submitted one day before the conference.</p>
+          </details>
+        </div>
       </div>
     </section>
 

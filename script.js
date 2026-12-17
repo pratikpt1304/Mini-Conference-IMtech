@@ -17,6 +17,10 @@
   const member4PrnInput = document.getElementById("member4-prn");
   const abstractInput = document.getElementById("abstract");
   const wordCountEl = document.getElementById("word-count");
+  const deadlinePill = document.getElementById("deadline-pill");
+  const receiptCard = document.getElementById("receipt-card");
+  const receiptTextEl = document.getElementById("receipt-text");
+  const copyReceiptBtn = document.getElementById("copy-receipt-btn");
 
   const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -60,6 +64,49 @@
       const next = current === "dark" ? "light" : "dark";
       localStorage.setItem("mc-theme", next);
       applyTheme(next);
+    });
+  }
+
+  // -------------------------------------------------------
+  // Live deadline countdown pill (activates once [LAST DATE] is a real date)
+  // -------------------------------------------------------
+  if (deadlinePill) {
+    const strongEl = deadlinePill.querySelector("strong");
+    const rawDate = strongEl ? strongEl.textContent.trim() : "";
+    if (rawDate && !rawDate.includes("[LAST DATE]")) {
+      const target = new Date(rawDate);
+      if (!Number.isNaN(target.getTime())) {
+        const now = new Date();
+        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const targetDay = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+        const diffDays = Math.round((targetDay - startToday) / 86400000);
+        if (diffDays > 1) {
+          deadlinePill.innerHTML = `Closes: <strong>${rawDate}</strong> (${diffDays} days left)`;
+        } else if (diffDays === 1) {
+          deadlinePill.innerHTML = `Closes: <strong>${rawDate}</strong> (1 day left)`;
+        } else if (diffDays === 0) {
+          deadlinePill.innerHTML = `Closes: <strong>${rawDate}</strong> (Closes today)`;
+        } else {
+          deadlinePill.innerHTML = `Closed: <strong>${rawDate}</strong>`;
+        }
+      }
+    }
+  }
+
+  // -------------------------------------------------------
+  // Copy registration receipt
+  // -------------------------------------------------------
+  if (copyReceiptBtn && receiptTextEl) {
+    copyReceiptBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(receiptTextEl.textContent || "");
+        copyReceiptBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyReceiptBtn.textContent = "Copy receipt";
+        }, 2000);
+      } catch (err) {
+        copyReceiptBtn.textContent = "Copy failed";
+      }
     });
   }
 
@@ -423,6 +470,21 @@
           `Registration saved for "${result.teamName}" (${result.memberCount} members · ${result.track}).`,
           "success"
         );
+        if (receiptCard && receiptTextEl) {
+          const memberLines = payload.members
+            .map((m, i) => `  ${i + 1}. ${m.name} (${m.prn})`)
+            .join("\n");
+          receiptTextEl.textContent = [
+            "IMTech Mini Conference · Sanjivani University",
+            `Team: ${result.teamName} (${payload.className})`,
+            `Track: ${result.track}`,
+            `Project: ${payload.projectTitle}`,
+            `Saved: ${result.timestamp || new Date().toLocaleString()}`,
+            "Members:",
+            memberLines,
+          ].join("\n");
+          receiptCard.removeAttribute("hidden");
+        }
         form.reset();
         member1ManuallyEdited = false;
         if (wordCountEl) {
