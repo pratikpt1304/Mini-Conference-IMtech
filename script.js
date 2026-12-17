@@ -1,0 +1,446 @@
+(function () {
+  // Paste your deployed Google Apps Script Web App URL here (Step 3)
+  const APPS_SCRIPT_URL = "";
+
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeLabel = themeToggle ? themeToggle.querySelector(".theme-label") : null;
+
+  const form = document.getElementById("registration-form");
+  const formStatus = document.getElementById("form-status");
+  const leaderNameInput = document.getElementById("leader-name");
+  const member1NameInput = document.getElementById("member1-name");
+  const member4Row = document.getElementById("member4-row");
+  const toggleMember4Btn = document.getElementById("toggle-member4");
+  const member4NameInput = document.getElementById("member4-name");
+  const member4PrnInput = document.getElementById("member4-prn");
+  const abstractInput = document.getElementById("abstract");
+  const wordCountEl = document.getElementById("word-count");
+
+  const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  // -------------------------------------------------------
+  // Theme handling (follows device theme + 1 toggle button)
+  // -------------------------------------------------------
+  function updateThemeUI(theme) {
+    if (!themeToggle) return;
+    const isDark = theme === "dark";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    if (themeLabel) {
+      themeLabel.textContent = isDark ? "Dark" : "Light";
+    }
+  }
+
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    updateThemeUI(theme);
+  }
+
+  updateThemeUI(root.getAttribute("data-theme") || "dark");
+
+  if (window.matchMedia) {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleMediaChange = (e) => {
+      if (!localStorage.getItem("mc-theme")) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    };
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", handleMediaChange);
+    } else if (mediaQuery.addListener) {
+      mediaQuery.addListener(handleMediaChange);
+    }
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("mc-theme", next);
+      applyTheme(next);
+    });
+  }
+
+  // -------------------------------------------------------
+  // Scroll-triggered reveal animations
+  // -------------------------------------------------------
+  const revealTargets = document.querySelectorAll(".section-header, .glass-card");
+  const prefersReducedMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (revealTargets.length) {
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      revealTargets.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      revealTargets.forEach((el) => el.classList.add("reveal"));
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      );
+      revealTargets.forEach((el) => observer.observe(el));
+    }
+  }
+
+  // -------------------------------------------------------
+  // Subtle 3D tilt on glass cards & stat pills (desktop pointer)
+  // -------------------------------------------------------
+  const supportsFinePointer =
+    window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+  if (supportsFinePointer && !prefersReducedMotion) {
+    // Liquid glass specular sheen across all glass cards
+    document.querySelectorAll(".glass-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    const tiltEls = document.querySelectorAll(
+      ".track-card, .stat-item, .announcement-card"
+    );
+    const maxTilt = 4.5;
+
+    tiltEls.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotateY = (x * maxTilt * 2).toFixed(2);
+        const rotateX = (-y * maxTilt * 2).toFixed(2);
+        el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translate3d(0, -3px, 6px)`;
+      });
+
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
+    });
+
+    const scene3d = document.getElementById("scene-3d");
+    const heroSection = document.querySelector(".hero");
+    if (scene3d && heroSection) {
+      const updateSceneTilt = (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          scene3d.style.transform = "";
+          return;
+        }
+        const x = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+        const y = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+        const rotY = (x * 24).toFixed(2);
+        const rotX = (-y * 20).toFixed(2);
+        scene3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      };
+
+      heroSection.addEventListener("mousemove", updateSceneTilt);
+      document.addEventListener("mouseleave", () => {
+        scene3d.style.transform = "";
+      });
+    }
+  }
+
+  // -------------------------------------------------------
+  // Helpers for inline validation
+  // -------------------------------------------------------
+  function countWords(text) {
+    const trimmed = text.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  function normalizePrn(value) {
+    return value.trim().toUpperCase();
+  }
+
+  function normalizePhone(value) {
+    return value.replace(/[\s\-()]/g, "").replace(/^\+91/, "");
+  }
+
+  function clearFieldError(input) {
+    if (!input) return;
+    input.removeAttribute("aria-invalid");
+    const field = input.closest(".field");
+    if (!field) return;
+    const err = field.querySelector(".field-error");
+    if (err) err.remove();
+  }
+
+  function setFieldError(input, message) {
+    if (!input) return;
+    clearFieldError(input);
+    input.setAttribute("aria-invalid", "true");
+    const field = input.closest(".field");
+    if (!field) return;
+    const err = document.createElement("p");
+    err.className = "field-error";
+    err.textContent = message;
+    field.appendChild(err);
+  }
+
+  function setStatus(message, type) {
+    if (!formStatus) return;
+    formStatus.textContent = message;
+    formStatus.classList.remove("is-error", "is-success");
+    if (type === "error") formStatus.classList.add("is-error");
+    if (type === "success") formStatus.classList.add("is-success");
+  }
+
+  // -------------------------------------------------------
+  // Auto-sync Leader -> Member 1 name
+  // -------------------------------------------------------
+  let member1ManuallyEdited = false;
+
+  if (member1NameInput) {
+    member1NameInput.addEventListener("input", () => {
+      member1ManuallyEdited =
+        member1NameInput.value.trim() !== "" &&
+        (!leaderNameInput ||
+          member1NameInput.value.trim() !== leaderNameInput.value.trim());
+    });
+  }
+
+  if (leaderNameInput && member1NameInput) {
+    leaderNameInput.addEventListener("input", () => {
+      if (!member1ManuallyEdited) {
+        member1NameInput.value = leaderNameInput.value;
+        clearFieldError(member1NameInput);
+      }
+    });
+  }
+
+  // -------------------------------------------------------
+  // Toggle 4th member (enforces 3-4 team size)
+  // -------------------------------------------------------
+  if (toggleMember4Btn && member4Row) {
+    toggleMember4Btn.addEventListener("click", () => {
+      const isHidden = member4Row.hasAttribute("hidden");
+      if (isHidden) {
+        member4Row.removeAttribute("hidden");
+        toggleMember4Btn.setAttribute("aria-expanded", "true");
+        toggleMember4Btn.textContent = "− Remove 4th member";
+        if (member4NameInput) member4NameInput.required = true;
+        if (member4PrnInput) member4PrnInput.required = true;
+      } else {
+        member4Row.setAttribute("hidden", "");
+        toggleMember4Btn.setAttribute("aria-expanded", "false");
+        toggleMember4Btn.textContent = "+ Add 4th member";
+        if (member4NameInput) {
+          member4NameInput.required = false;
+          member4NameInput.value = "";
+          clearFieldError(member4NameInput);
+        }
+        if (member4PrnInput) {
+          member4PrnInput.required = false;
+          member4PrnInput.value = "";
+          clearFieldError(member4PrnInput);
+        }
+      }
+    });
+  }
+
+  // -------------------------------------------------------
+  // Live abstract word count & PRN uppercase formatting
+  // -------------------------------------------------------
+  if (abstractInput && wordCountEl) {
+    abstractInput.addEventListener("input", () => {
+      const count = countWords(abstractInput.value);
+      wordCountEl.textContent = `${count} / 150 words`;
+      wordCountEl.classList.toggle("is-over", count > 150);
+    });
+  }
+
+  if (form) {
+    const prnInputs = form.querySelectorAll('input[name$="Prn"]');
+    prnInputs.forEach((input) => {
+      input.addEventListener("blur", () => {
+        input.value = normalizePrn(input.value);
+      });
+    });
+
+    form.addEventListener("input", (e) => {
+      if (e.target && e.target.matches("input, select, textarea")) {
+        clearFieldError(e.target);
+      }
+    });
+  }
+
+  // -------------------------------------------------------
+  // Step 2: Validate required fields, PRN format, & team size 3-4
+  // -------------------------------------------------------
+  function validateForm() {
+    if (!form) return null;
+
+    form.querySelectorAll(".field-error").forEach((el) => el.remove());
+    form
+      .querySelectorAll('[aria-invalid="true"]')
+      .forEach((el) => el.removeAttribute("aria-invalid"));
+
+    let firstInvalid = null;
+    const fail = (input, message) => {
+      setFieldError(input, message);
+      if (!firstInvalid) firstInvalid = input;
+    };
+
+    const teamNameEl = document.getElementById("team-name");
+    const classNameEl = document.getElementById("class-name");
+    const phoneEl = document.getElementById("leader-phone");
+    const emailEl = document.getElementById("leader-email");
+    const trackEl = document.getElementById("track");
+    const projectTitleEl = document.getElementById("project-title");
+
+    if (!teamNameEl.value.trim()) fail(teamNameEl, "Team name is required.");
+    if (!classNameEl.value.trim()) fail(classNameEl, "Class is required.");
+    if (!leaderNameInput.value.trim()) fail(leaderNameInput, "Leader name is required.");
+
+    const cleanPhone = normalizePhone(phoneEl.value);
+    if (!/^\d{10}$/.test(cleanPhone)) {
+      fail(phoneEl, "Enter a valid 10-digit phone number.");
+    }
+
+    const cleanEmail = emailEl.value.trim();
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      fail(emailEl, "Enter a valid email address.");
+    }
+
+    // Validate 3 required members + optional 4th member when visible
+    const hasMember4 = member4Row && !member4Row.hasAttribute("hidden");
+    const memberIndices = hasMember4 ? [1, 2, 3, 4] : [1, 2, 3];
+    const members = [];
+    const seenPrns = new Set();
+
+    memberIndices.forEach((idx) => {
+      const nameEl = document.getElementById(`member${idx}-name`);
+      const prnEl = document.getElementById(`member${idx}-prn`);
+      const nameVal = nameEl.value.trim();
+      const prnVal = normalizePrn(prnEl.value);
+      prnEl.value = prnVal;
+
+      if (!nameVal) {
+        fail(nameEl, `Member ${idx} name is required.`);
+      }
+
+      if (!prnVal) {
+        fail(prnEl, `Member ${idx} PRN is required.`);
+      } else if (!PRN_REGEX.test(prnVal)) {
+        fail(prnEl, "Use 12-char PRN format (e.g. 2126PMIM1039).");
+      } else if (seenPrns.has(prnVal)) {
+        fail(prnEl, "Duplicate PRN within the same team.");
+      } else {
+        seenPrns.add(prnVal);
+      }
+
+      members.push({ name: nameVal, prn: prnVal });
+    });
+
+    if (!trackEl.value) fail(trackEl, "Please select a track.");
+    if (!projectTitleEl.value.trim()) {
+      fail(projectTitleEl, "Project title is required.");
+    }
+
+    const words = countWords(abstractInput.value);
+    if (words === 0) {
+      fail(abstractInput, "Abstract is required.");
+    } else if (words > 150) {
+      fail(abstractInput, `Abstract must be 150 words or fewer (currently ${words}).`);
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      setStatus("Please fix the highlighted fields before submitting.", "error");
+      return null;
+    }
+
+    return {
+      teamName: teamNameEl.value.trim(),
+      className: "FY I.M.Tech",
+      leaderName: leaderNameInput.value.trim(),
+      phone: cleanPhone,
+      email: cleanEmail,
+      members,
+      track: trackEl.value,
+      projectTitle: projectTitleEl.value.trim(),
+      abstract: abstractInput.value.trim(),
+    };
+  }
+
+  if (form) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = validateForm();
+      if (!payload) return;
+
+      if (!APPS_SCRIPT_URL) {
+        setStatus(
+          "Form validated, but Apps Script URL is not configured yet. Paste your deployed Web App URL into APPS_SCRIPT_URL in script.js.",
+          "error"
+        );
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+      }
+      setStatus("Saving registration...", "");
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await res.json();
+        if (!res.ok || !result || result.ok !== true) {
+          const errMsg =
+            (result && result.error) ||
+            "Could not save registration. Please try again.";
+          setStatus(errMsg, "error");
+          return;
+        }
+
+        // Show success only after the Sheet save succeeds
+        setStatus(
+          `Registration saved for "${result.teamName}" (${result.memberCount} members · ${result.track}).`,
+          "success"
+        );
+        form.reset();
+        member1ManuallyEdited = false;
+        if (wordCountEl) {
+          wordCountEl.textContent = "0 / 150 words";
+          wordCountEl.classList.remove("is-over");
+        }
+        if (member4Row && !member4Row.hasAttribute("hidden")) {
+          member4Row.setAttribute("hidden", "");
+          if (toggleMember4Btn) {
+            toggleMember4Btn.setAttribute("aria-expanded", "false");
+            toggleMember4Btn.textContent = "+ Add 4th member";
+          }
+          if (member4NameInput) member4NameInput.required = false;
+          if (member4PrnInput) member4PrnInput.required = false;
+        }
+      } catch (err) {
+        setStatus(
+          "Network error while saving registration. Please check your connection and try again.",
+          "error"
+        );
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit registration";
+        }
+      }
+    });
+  }
+})();

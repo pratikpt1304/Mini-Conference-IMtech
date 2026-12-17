@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMTech Mini Conference · Sanjivani University</title>
+  <meta
+    name="description"
+    content="One-page site for the IMTech Mini Conference at Sanjivani University — compulsory for FY I.M.Tech students, teams of 3–4."
+  />
+  <script>
+    // Default to dark theme unless user explicitly chose light
+    (function () {
+      var saved = localStorage.getItem("mc-theme");
+      document.documentElement.setAttribute(
+        "data-theme",
+        saved === "light" ? "light" : "dark"
+      );
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background ambient glow for frosted glass depth -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+  </div>
+
+  <!-- Navigation -->
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>IMTech <span class="brand-univ">· Sanjivani University</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#tracks">Tracks</a>
+        <a href="#rules">Rules</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#contact">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-pill"
+          aria-label="Toggle color theme"
+          title="Toggle light or dark theme"
+        >
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-label">Theme</span>
+        </button>
+        <a href="#register" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero section" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <p class="eyebrow">Sanjivani University · FY I.M.Tech Compulsory · Teams of 3–4</p>
+          <h1 id="hero-title" class="hero-title">IMTech Mini Conference</h1>
+          <p class="hero-meta">
+            <span class="meta-pill"><strong>Date:</strong> [DATE]</span>
+            <span class="meta-pill">Venue announced on event day</span>
+            <span class="meta-pill">Closes: <strong>[LAST DATE]</strong></span>
+          </p>
+          <p class="hero-subtitle">
+            Build, present, and defend an original project with your team in a
+            focused 6-minute talk and 2-minute Q&amp;A.
+          </p>
+          <div class="hero-actions">
+            <a href="#register" class="btn btn-primary">Register your team</a>
+            <a href="#tracks" class="btn btn-secondary">Explore tracks</a>
+          </div>
+
+          <div class="hero-stats" aria-label="Conference at a glance">
+            <div class="stat-item">
+              <span class="stat-value">~118</span>
+              <span class="stat-label">FY I.M.Tech Students</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">3–4</span>
+              <span class="stat-label">Members / Team</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">6 + 2</span>
+              <span class="stat-label">Min Talk + Q&amp;A</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">10</span>
+              <span class="stat-label">Max Slides</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Interactive Scene -->
+        <div class="hero-3d-wrap" aria-hidden="true">
+          <div id="scene-3d" class="scene-3d">
+            <div class="orbit-ring ring-1"></div>
+            <div class="orbit-ring ring-2"></div>
+            <div class="cube-3d">
+              <div class="cube-face face-front">IMTech</div>
+              <div class="cube-face face-back">2026</div>
+              <div class="cube-face face-right">AI / ML</div>
+              <div class="cube-face face-left">Web</div>
+              <div class="cube-face face-top">3–4</div>
+              <div class="cube-face face-bottom">Open</div>
+            </div>
+            <div class="float-chip chip-1">AI / ML</div>
+            <div class="float-chip chip-2">Web / App</div>
+            <div class="float-chip chip-3">Open Innovation</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tracks -->
+    <section id="tracks" class="section" aria-labelledby="tracks-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Tracks</p>
+          <h2 id="tracks-title" class="section-title">Three ways to build.</h2>
+          <p class="section-lead">
+            Choose the track that best fits your project. Every team submits one
+            entry.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="glass-card track-card">
+            <span class="track-badge">Track 01</span>
+            <h3>AI / ML</h3>
+            <p>
+              Applied machine learning, computer vision, NLP, data-driven
+              models, or intelligent automation solving a clear problem.
+            </p>
+          </article>
+
+          <article class="glass-card track-card">
+            <span class="track-badge">Track 02</span>
+            <h3>Web / App</h3>
+            <p>
+              Web applications, mobile apps, developer tools, or interactive
+              systems built for real-world usability and reliability.
+            </p>
+          </article>
+
+          <article class="glass-card track-card">
+            <span class="track-badge">Track 03</span>
+            <h3>Open Innovation</h3>
+            <p>
+              Hardware, systems, security, campus utilities, or interdisciplinary
+              ideas that go beyond standard web or ML categories.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rules & Judging -->
+    <section id="rules" class="section" aria-labelledby="rules-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Guidelines</p>
+          <h2 id="rules-title" class="section-title">Rules &amp; judging.</h2>
+          <p class="section-lead">
+            Compulsory for FY I.M.Tech students only. Read carefully before
+            submitting your team.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="glass-card">
+            <h3>Conference Rules</h3>
+            <ul class="clean-list">
+              <li>
+                <strong>Eligibility:</strong> Compulsory for FY I.M.Tech
+                students only.
+              </li>
+              <li>
+                <strong>Team size:</strong> 3 to 4 students per team. One team
+                per student.
+              </li>
+              <li>
+                <strong>Roster lock:</strong> No member changes after
+                registration closes (<strong>[LAST DATE]</strong>).
+              </li>
+              <li>
+                <strong>Slides:</strong> Maximum 10 slides, submitted one day
+                before the conference.
+              </li>
+              <li>
+                <strong>Presentation:</strong> 6-minute talk + 2-minute Q&amp;A.
+              </li>
+              <li>
+                <strong>Integrity:</strong> Original work only; disclose any AI
+                tools used.
+              </li>
+            </ul>
+          </article>
+
+          <article class="glass-card">
+            <h3>Judging Rubric (100 Points)</h3>
+            <div class="rubric-list">
+              <div class="rubric-row">
+                <div class="rubric-head">
+                  <span>Innovation</span>
+                  <span class="rubric-score">25 pts</span>
+                </div>
+                <div class="rubric-bar" aria-hidden="true"><span style="width: 100%"></span></div>
+              </div>
+              <div class="rubric-row">
+                <div class="rubric-head">
+                  <span>Technical</span>
+                  <span class="rubric-score">25 pts</span>
+                </div>
+                <div class="rubric-bar" aria-hidden="true"><span style="width: 100%"></span></div>
+              </div>
+              <div class="rubric-row">
+                <div class="rubric-head">
+                  <span>Usefulness</span>
+                  <span class="rubric-score">20 pts</span>
+                </div>
+                <div class="rubric-bar" aria-hidden="true"><span style="width: 80%"></span></div>
+              </div>
+              <div class="rubric-row">
+                <div class="rubric-head">
+                  <span>Presentation</span>
+                  <span class="rubric-score">20 pts</span>
+                </div>
+                <div class="rubric-bar" aria-hidden="true"><span style="width: 80%"></span></div>
+              </div>
+              <div class="rubric-row">
+                <div class="rubric-head">
+                  <span>Q&amp;A</span>
+                  <span class="rubric-score">10 pts</span>
+                </div>
+                <div class="rubric-bar" aria-hidden="true"><span style="width: 40%"></span></div>
+              </div>
+            </div>
+            <p class="card-footnote">
+              Total: <strong>100 points</strong> across all five criteria.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule -->
+    <section id="schedule" class="section" aria-labelledby="schedule-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Timeline</p>
+          <h2 id="schedule-title" class="section-title">Schedule.</h2>
+          <p class="section-lead">
+            Key milestones leading up to and on <strong>[DATE]</strong>. Venue
+            will be announced on event day.
+          </p>
+        </div>
+
+        <div class="glass-card schedule-card">
+          <ol class="timeline">
+            <li class="timeline-item">
+              <div class="timeline-time">[LAST DATE]</div>
+              <div class="timeline-body">
+                <h3>Registration Closes</h3>
+                <p>Final deadline to register teams of 3–4. No member changes after this date.</p>
+              </div>
+            </li>
+            <li class="timeline-item">
+              <div class="timeline-time">1 Day Before</div>
+              <div class="timeline-body">
+                <h3>Slide Deck Submission</h3>
+                <p>Submit your presentation deck (10 slides maximum) before the event.</p>
+              </div>
+            </li>
+            <li class="timeline-item">
+              <div class="timeline-time">[DATE] · Morning</div>
+              <div class="timeline-body">
+                <h3>Venue Reveal &amp; Check-in</h3>
+                <p>Venue announced on event day. Team check-in and track room assignment.</p>
+              </div>
+            </li>
+            <li class="timeline-item">
+              <div class="timeline-time">[DATE] · Sessions</div>
+              <div class="timeline-body">
+                <h3>Presentations &amp; Q&amp;A</h3>
+                <p>Each team presents for 6 minutes followed by 2 minutes of Q&amp;A.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviewers and Prizes -->
+    <section id="announcements" class="section" aria-labelledby="announcements-title">
+      <div class="container">
+        <div class="glass-card announcement-card">
+          <p class="section-kicker">Updates</p>
+          <h2 id="announcements-title" class="announcement-title">
+            Reviewers and prizes: to be announced
+          </h2>
+          <p class="announcement-copy">
+            Faculty and industry reviewers, along with prize details, will be
+            shared closer to <strong>[DATE]</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registration Form -->
+    <section id="register" class="section" aria-labelledby="register-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Registration</p>
+          <h2 id="register-title" class="section-title">Register your team.</h2>
+          <p class="section-lead">
+            Teams of 3–4 FY I.M.Tech students. One team per student. Closes on
+            <strong>[LAST DATE]</strong>.
+          </p>
+        </div>
+
+        <form id="registration-form" class="glass-card form-card" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="team-name">Team name</label>
+              <input
+                id="team-name"
+                name="teamName"
+                type="text"
+                placeholder="e.g. Neural Ninjas"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="class-name">Class</label>
+              <input
+                id="class-name"
+                name="className"
+                type="text"
+                value="FY I.M.Tech"
+                readonly
+                aria-readonly="true"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="leader-name">Leader name</label>
+              <input
+                id="leader-name"
+                name="leaderName"
+                type="text"
+                placeholder="Full name"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="leader-phone">Phone</label>
+              <input
+                id="leader-phone"
+                name="phone"
+                type="tel"
+                placeholder="10-digit mobile number"
+                required
+              />
+            </div>
+
+            <div class="field field-full">
+              <label for="leader-email">Email</label>
+              <input
+                id="leader-email"
+                name="email"
+                type="email"
+                placeholder="leader@example.edu"
+                required
+              />
+            </div>
+          </div>
+
+          <fieldset class="members-fieldset">
+            <legend>Team members with PRN numbers (3–4 members)</legend>
+            <p class="field-hint">
+              Include all 3 or 4 members (including the team leader). Member 4 is
+              optional for 3-member teams.
+            </p>
+
+            <div class="members-grid">
+              <div class="member-row">
+                <div class="field">
+                  <label for="member1-name">Member 1 (Leader) name</label>
+                  <input
+                    id="member1-name"
+                    name="member1Name"
+                    type="text"
+                    placeholder="Full name"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="member1-prn">PRN number</label>
+                  <input
+                    id="member1-prn"
+                    name="member1Prn"
+                    type="text"
+                    placeholder="e.g. 2126PMIM1039"
+                    autocapitalize="characters"
+                    maxlength="12"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="member-row">
+                <div class="field">
+                  <label for="member2-name">Member 2 name</label>
+                  <input
+                    id="member2-name"
+                    name="member2Name"
+                    type="text"
+                    placeholder="Full name"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="member2-prn">PRN number</label>
+                  <input
+                    id="member2-prn"
+                    name="member2Prn"
+                    type="text"
+                    placeholder="e.g. 2126PMIM1057"
+                    autocapitalize="characters"
+                    maxlength="12"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="member-row">
+                <div class="field">
+                  <label for="member3-name">Member 3 name</label>
+                  <input
+                    id="member3-name"
+                    name="member3Name"
+                    type="text"
+                    placeholder="Full name"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="member3-prn">PRN number</label>
+                  <input
+                    id="member3-prn"
+                    name="member3Prn"
+                    type="text"
+                    placeholder="e.g. 2126PMIM1042"
+                    autocapitalize="characters"
+                    maxlength="12"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div id="member4-row" class="member-row" hidden>
+                <div class="field">
+                  <label for="member4-name">Member 4 name</label>
+                  <input
+                    id="member4-name"
+                    name="member4Name"
+                    type="text"
+                    placeholder="Full name"
+                  />
+                </div>
+                <div class="field">
+                  <label for="member4-prn">PRN number</label>
+                  <input
+                    id="member4-prn"
+                    name="member4Prn"
+                    type="text"
+                    placeholder="e.g. 2126PMIM1061"
+                    autocapitalize="characters"
+                    maxlength="12"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="member-toggle-wrap">
+              <button
+                type="button"
+                id="toggle-member4"
+                class="btn btn-secondary btn-sm"
+                aria-expanded="false"
+                aria-controls="member4-row"
+              >
+                + Add 4th member
+              </button>
+              <span class="field-hint-inline">PRN format: e.g. 2126PMIM1039</span>
+            </div>
+          </fieldset>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="track">Track</label>
+              <select id="track" name="track" required>
+                <option value="" disabled selected>Select a track</option>
+                <option value="AI/ML">AI / ML</option>
+                <option value="Web/App">Web / App</option>
+                <option value="Open Innovation">Open Innovation</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="project-title">Project title</label>
+              <input
+                id="project-title"
+                name="projectTitle"
+                type="text"
+                placeholder="Concise title of your project"
+                required
+              />
+            </div>
+
+            <div class="field field-full">
+              <div class="label-row">
+                <label for="abstract">Abstract (150 words max)</label>
+                <span id="word-count" class="word-count">0 / 150 words</span>
+              </div>
+              <textarea
+                id="abstract"
+                name="abstract"
+                rows="5"
+                placeholder="Summarize the problem, your approach, and expected impact in up to 150 words."
+                required
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary btn-submit">
+              Submit registration
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section section-last" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="glass-card contact-card">
+          <div>
+            <p class="section-kicker">Contact</p>
+            <h2 id="contact-title" class="section-title">Questions?</h2>
+            <p class="contact-copy">
+              Reach out to the conference coordinator for clarifications about
+              eligibility, tracks, or slide submissions.
+            </p>
+          </div>
+          <div class="contact-details">
+            <div class="contact-item">
+              <span class="contact-label">Coordinator</span>
+              <strong>[COORDINATOR]</strong>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">Phone</span>
+              <strong>[PHONE]</strong>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">Department &amp; University</span>
+              <strong>IMTech, Sanjivani University</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>IMTech Mini Conference · Sanjivani University · FY I.M.Tech</p>
+      <p>Registrations are private to organisers.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
