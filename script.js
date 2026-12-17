@@ -20,7 +20,8 @@
   const deadlinePill = document.getElementById("deadline-pill");
   const receiptCard = document.getElementById("receipt-card");
   const receiptTextEl = document.getElementById("receipt-text");
-  const copyReceiptBtn = document.getElementById("copy-receipt-btn");
+  const downloadReceiptBtn = document.getElementById("download-receipt-btn");
+  let lastReceiptData = null;
 
   const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -94,19 +95,132 @@
   }
 
   // -------------------------------------------------------
-  // Copy registration receipt
+  // Download registration receipt as a sleek PNG image
   // -------------------------------------------------------
-  if (copyReceiptBtn && receiptTextEl) {
-    copyReceiptBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(receiptTextEl.textContent || "");
-        copyReceiptBtn.textContent = "Copied!";
-        setTimeout(() => {
-          copyReceiptBtn.textContent = "Copy receipt";
-        }, 2000);
-      } catch (err) {
-        copyReceiptBtn.textContent = "Copy failed";
-      }
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function downloadReceiptImage(data) {
+    const width = 960;
+    const height = 620 + (data.members.length === 4 ? 38 : 0);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+
+    // Deep obsidian background
+    ctx.fillStyle = "#05070E";
+    ctx.fillRect(0, 0, width, height);
+
+    // Ambient blue glow
+    const glow = ctx.createRadialGradient(width * 0.85, 90, 20, width * 0.85, 90, 420);
+    glow.addColorStop(0, "rgba(77, 163, 255, 0.28)");
+    glow.addColorStop(1, "rgba(77, 163, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Frosted glass card container
+    const pad = 42;
+    drawRoundedRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 32);
+    ctx.fillStyle = "rgba(28, 28, 34, 0.86)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.stroke();
+
+    // Kicker
+    ctx.fillStyle = "#4DA3FF";
+    ctx.font = "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText("IMTECH MINI CONFERENCE · SANJIVANI UNIVERSITY", 82, 102);
+
+    // Confirmed pill
+    drawRoundedRect(ctx, width - 222, 76, 140, 36, 18);
+    ctx.fillStyle = "rgba(74, 222, 128, 0.16)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#4ADE80";
+    ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText("CONFIRMED", width - 196, 99);
+
+    // Team Name
+    ctx.fillStyle = "#F2F0EB";
+    ctx.font = "700 38px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText(data.teamName, 82, 160);
+
+    // Meta line: Class · Track
+    ctx.fillStyle = "rgba(242, 240, 235, 0.72)";
+    ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText(`${data.className}   ·   Track: ${data.track}`, 82, 198);
+
+    // Divider
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.beginPath();
+    ctx.moveTo(82, 224);
+    ctx.lineTo(width - 82, 224);
+    ctx.stroke();
+
+    // Project Title
+    ctx.fillStyle = "rgba(242, 240, 235, 0.6)";
+    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText("PROJECT TITLE", 82, 260);
+    ctx.fillStyle = "#F2F0EB";
+    ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText(data.projectTitle, 82, 290);
+
+    // Members
+    ctx.fillStyle = "rgba(242, 240, 235, 0.6)";
+    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText("TEAM MEMBERS", 82, 342);
+
+    data.members.forEach((m, idx) => {
+      const y = 378 + idx * 38;
+      ctx.fillStyle = "#F2F0EB";
+      ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      const label = idx === 0 ? `${idx + 1}. ${m.name} (Leader)` : `${idx + 1}. ${m.name}`;
+      ctx.fillText(label, 82, y);
+
+      ctx.fillStyle = "#4DA3FF";
+      ctx.font = "600 19px 'Segoe UI', monospace";
+      ctx.fillText(m.prn, width - 250, y);
+    });
+
+    // Footer
+    const footerY = height - 78;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.beginPath();
+    ctx.moveTo(82, footerY - 30);
+    ctx.lineTo(width - 82, footerY - 30);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(242, 240, 235, 0.65)";
+    ctx.font = "500 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.fillText(`Saved: ${data.timestamp}`, 82, footerY);
+    ctx.fillText("Keep this pass for event-day check-in", width - 375, footerY);
+
+    const safeTeam = data.teamName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    const link = document.createElement("a");
+    link.download = `IMTech-Receipt-${safeTeam || "Team"}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  if (downloadReceiptBtn) {
+    downloadReceiptBtn.addEventListener("click", () => {
+      if (!lastReceiptData) return;
+      downloadReceiptImage(lastReceiptData);
+      downloadReceiptBtn.textContent = "Downloaded!";
+      setTimeout(() => {
+        downloadReceiptBtn.textContent = "Download receipt";
+      }, 2000);
     });
   }
 
@@ -471,6 +585,15 @@
           "success"
         );
         if (receiptCard && receiptTextEl) {
+          const savedTime = result.timestamp || new Date().toLocaleString();
+          lastReceiptData = {
+            teamName: result.teamName,
+            className: payload.className,
+            track: result.track,
+            projectTitle: payload.projectTitle,
+            timestamp: savedTime,
+            members: payload.members,
+          };
           const memberLines = payload.members
             .map((m, i) => `  ${i + 1}. ${m.name} (${m.prn})`)
             .join("\n");
@@ -479,7 +602,7 @@
             `Team: ${result.teamName} (${payload.className})`,
             `Track: ${result.track}`,
             `Project: ${payload.projectTitle}`,
-            `Saved: ${result.timestamp || new Date().toLocaleString()}`,
+            `Saved: ${savedTime}`,
             "Members:",
             memberLines,
           ].join("\n");
