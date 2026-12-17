@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,16 +21,6 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <script>
-    // Default to dark theme unless user explicitly chose light
-    (function () {
-      var saved = localStorage.getItem("mc-theme");
-      document.documentElement.setAttribute(
-        "data-theme",
-        saved === "light" ? "light" : "dark"
-      );
-    })();
-  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -70,16 +60,6 @@
       </div>
 
       <div class="nav-actions">
-        <button
-          type="button"
-          id="theme-toggle"
-          class="icon-pill"
-          aria-label="Toggle color theme"
-          title="Toggle light or dark theme"
-        >
-          <span class="theme-icon" aria-hidden="true"></span>
-          <span class="theme-label">Theme</span>
-        </button>
         <a href="#register" class="btn btn-primary btn-sm">Register</a>
       </div>
     </nav>

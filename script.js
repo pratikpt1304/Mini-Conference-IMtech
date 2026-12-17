@@ -4,8 +4,7 @@
     "https://script.google.com/macros/s/AKfycbzQSdkWJpGDHtq7dZPkndyYV2-YKUJnGhsJ0s4O22v_TIsbVW85Bb6pz5d3_btX9kMI/exec";
 
   const root = document.documentElement;
-  const themeToggle = document.getElementById("theme-toggle");
-  const themeLabel = themeToggle ? themeToggle.querySelector(".theme-label") : null;
+  root.setAttribute("data-theme", "dark");
 
   const form = document.getElementById("registration-form");
   const formStatus = document.getElementById("form-status");
@@ -25,48 +24,6 @@
 
   const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  // -------------------------------------------------------
-  // Theme handling (follows device theme + 1 toggle button)
-  // -------------------------------------------------------
-  function updateThemeUI(theme) {
-    if (!themeToggle) return;
-    const isDark = theme === "dark";
-    themeToggle.setAttribute("aria-pressed", String(isDark));
-    if (themeLabel) {
-      themeLabel.textContent = isDark ? "Dark" : "Light";
-    }
-  }
-
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    updateThemeUI(theme);
-  }
-
-  updateThemeUI(root.getAttribute("data-theme") || "dark");
-
-  if (window.matchMedia) {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleMediaChange = (e) => {
-      if (!localStorage.getItem("mc-theme")) {
-        applyTheme(e.matches ? "dark" : "light");
-      }
-    };
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener("change", handleMediaChange);
-    } else if (mediaQuery.addListener) {
-      mediaQuery.addListener(handleMediaChange);
-    }
-  }
-
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      const next = current === "dark" ? "light" : "dark";
-      localStorage.setItem("mc-theme", next);
-      applyTheme(next);
-    });
-  }
 
   // -------------------------------------------------------
   // Live deadline countdown pill (activates once [LAST DATE] is a real date)

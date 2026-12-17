@@ -67,6 +67,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 body {
@@ -78,6 +80,16 @@ body {
   letter-spacing: -0.01em;
   transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Ambient orbs, campus video & scrim so frosted glass blur is visibly rich */
