@@ -1,10 +1,11 @@
 /**
  * IMTech Mini Conference — Google Apps Script Web App
  *
- * Saves each team in a clean vertical block in the "Registrations" sheet:
+ * Saves each team in a clean, spacious vertical block in "Registrations":
  * - Top row: Team & Leader details + Member 1 (Leader)
- * - Next rows: Member 2, Member 3, Member 4 (or "None") stacked one below another
+ * - Next rows: Member 2, Member 3 (and Member 4 only if present)
  * - Blank separator row between teams
+ * - Auto-sized column widths, text wrapping, and row padding for readability
  */
 
 const SHEET_NAME = "Registrations";
@@ -22,6 +23,9 @@ const HEADERS = [
   "Abstract",
   "Timestamp",
 ];
+
+// Generous column widths (px) so nothing looks squished
+const COL_WIDTHS = [180, 120, 220, 150, 130, 230, 140, 220, 340, 190];
 
 // Zero-indexed column for PRN in HEADERS (Column D)
 const PRN_COL_INDEX = 3;
@@ -45,8 +49,16 @@ function getOrCreateSheet() {
   }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
-    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+    const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
+    headerRange
+      .setFontWeight("bold")
+      .setBackground("#EEF2F7")
+      .setVerticalAlignment("middle");
+    sheet.setRowHeight(1, 34);
     sheet.setFrozenRows(1);
+    for (let c = 0; c < COL_WIDTHS.length; c++) {
+      sheet.setColumnWidth(c + 1, COL_WIDTHS[c]);
+    }
   }
   return sheet;
 }
@@ -110,7 +122,7 @@ function doPost(e) {
 
       for (let r = 0; r < existingPrns.length; r++) {
         const cellVal = String(existingPrns[r][0] || "").trim().toUpperCase();
-        if (cellVal && cellVal !== "NONE") {
+        if (cellVal) {
           registeredPrns[cellVal] = true;
         }
       }
@@ -136,10 +148,7 @@ function doPost(e) {
     const projectTitle = String(data.projectTitle || "").trim();
     const abstractText = String(data.abstract || "").trim();
 
-    // Build vertical team block:
-    // Row 1: Team & Leader info + Member 1 (Leader)
-    // Rows 2..4: Remaining members stacked one below another ("None" if no 4th member)
-    // Final row: Blank separator row
+    // Build spacious vertical team block (omit 4th member row if only 3 members)
     const rows = [
       [
         teamName,
@@ -177,24 +186,33 @@ function doPost(e) {
         "",
         "",
       ],
-      [
-        "",
-        "",
-        normalizedMembers[3] ? "4. " + normalizedMembers[3].name : "4. None",
-        normalizedMembers[3] ? normalizedMembers[3].prn : "None",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-      ],
-      ["", "", "", "", "", "", "", "", "", ""],
     ];
 
+    if (normalizedMembers[3]) {
+      rows.push([
+        "",
+        "",
+        "4. " + normalizedMembers[3].name,
+        normalizedMembers[3].prn,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ]);
+    }
+
+    // Blank separator row between teams
+    rows.push(["", "", "", "", "", "", "", "", "", ""]);
+
     const startRow = sheet.getLastRow() + 1;
-    sheet.getRange(startRow, 1, rows.length, HEADERS.length).setValues(rows);
+    const blockRange = sheet.getRange(startRow, 1, rows.length, HEADERS.length);
+    blockRange.setValues(rows).setWrap(true).setVerticalAlignment("middle");
+
     sheet.getRange(startRow, 1, 1, HEADERS.length).setFontWeight("bold");
+    sheet.setRowHeights(startRow, rows.length - 1, 28);
+    sheet.setRowHeight(startRow + rows.length - 1, 18);
 
     return jsonResponse({
       ok: true,
