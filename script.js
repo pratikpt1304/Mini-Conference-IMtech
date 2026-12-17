@@ -253,6 +253,24 @@
   }
 
   // -------------------------------------------------------
+  // Smooth fade-in for looping campus background video
+  // -------------------------------------------------------
+  const bgVideo = document.getElementById("bg-video");
+  if (bgVideo) {
+    if (prefersReducedMotion) {
+      bgVideo.pause();
+    } else {
+      const showVideo = () => bgVideo.classList.add("is-ready");
+      if (bgVideo.readyState >= 2) {
+        showVideo();
+      } else {
+        bgVideo.addEventListener("canplay", showVideo, { once: true });
+      }
+      bgVideo.play().catch(() => {});
+    }
+  }
+
+  // -------------------------------------------------------
   // Subtle 3D tilt on glass cards & stat pills (desktop pointer)
   // -------------------------------------------------------
   const supportsFinePointer =

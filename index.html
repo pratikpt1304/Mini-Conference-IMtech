@@ -34,8 +34,21 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Background ambient glow for frosted glass depth -->
+  <!-- Background campus video, scrim & ambient glow for frosted glass depth -->
   <div class="ambient-bg" aria-hidden="true">
+    <video
+      id="bg-video"
+      class="bg-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+    >
+      <source src="campus.mp4" type="video/mp4" />
+    </video>
+    <div class="bg-scrim"></div>
+    <div class="bg-grid"></div>
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
   </div>
