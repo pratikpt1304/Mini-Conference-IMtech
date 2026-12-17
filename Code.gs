@@ -140,7 +140,11 @@ function doPost(e) {
       }
     }
 
-    const timestamp = new Date().toISOString();
+    const timestamp = Utilities.formatDate(
+      new Date(),
+      "Asia/Kolkata",
+      "dd MMM yyyy, hh:mm a"
+    );
     const teamName = String(data.teamName || "").trim();
     const phone = String(data.phone || "").trim();
     const email = String(data.email || "").trim();
