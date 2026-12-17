@@ -1,7 +1,7 @@
 (function () {
   // Paste your deployed Google Apps Script Web App URL here (Step 3)
   const APPS_SCRIPT_URL =
-    "https://script.google.com/macros/s/AKfycbx_eK2Hx9TRCNO_YjdV6YucsxoMHZ9KHah8qqOv5Zpk6ggIhZP9s2dKB_YINjD4DHI1/exec";
+    "https://script.google.com/macros/s/AKfycbyO13QbYCYS_sLvGKm7I-__cKeRSC74O_P-TXKVadM60ZIwoCxjX6Ow60KXysUbYQC2/exec";
 
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
