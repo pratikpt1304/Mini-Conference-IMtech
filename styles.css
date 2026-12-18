@@ -365,33 +365,80 @@ body::-webkit-scrollbar,
   font-size: 0.88rem;
 }
 
-/* 3D Press primary pill */
+/* Tactile Fabric 3D Press primary pill */
 .btn-primary {
-  background: var(--accent);
+  background-color: var(--accent);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.055) 0px,
+      rgba(255, 255, 255, 0.055) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.06) 0px,
+      rgba(0, 0, 0, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    );
   color: var(--accent-text);
-  box-shadow: 0 4px 0 #1f6ec9, 0 10px 24px rgba(77, 163, 255, 0.28);
+  outline: 1px dashed rgba(255, 255, 255, 0.28);
+  outline-offset: -4px;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.22),
+    0 4px 0 #1f6ec9,
+    0 10px 24px rgba(77, 163, 255, 0.28);
 }
 
 .btn-primary:hover,
 .btn-primary:focus-visible {
-  background: var(--accent-hover);
+  background-color: var(--accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 #1f6ec9, 0 14px 28px rgba(77, 163, 255, 0.36);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 6px 0 #1f6ec9,
+    0 14px 28px rgba(77, 163, 255, 0.36);
 }
 
 .btn-primary:active {
   transform: translateY(3px) scale(0.98);
-  box-shadow: 0 1px 0 #1f6ec9, 0 4px 10px rgba(77, 163, 255, 0.22);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.28),
+    0 1px 0 #1f6ec9,
+    0 4px 10px rgba(77, 163, 255, 0.22);
 }
 
-/* Liquid Fill + Border Chase secondary pill */
+/* Tactile Fabric + Liquid Fill secondary pill */
 .btn-secondary {
-  background: var(--glass-bg);
+  background-color: var(--glass-bg);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.04) 0px,
+      rgba(0, 0, 0, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    );
   color: var(--text);
   border-color: var(--glass-border);
+  outline: 1px dashed rgba(255, 255, 255, 0.16);
+  outline-offset: -4px;
   backdrop-filter: blur(var(--blur));
   -webkit-backdrop-filter: blur(var(--blur));
-  box-shadow: var(--glass-highlight);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.28);
 }
 
 .btn-secondary::after {
