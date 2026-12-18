@@ -82,6 +82,9 @@
     <span class="orb orb-2"></span>
   </div>
 
+  <!-- Top Scroll Progress Bar -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
   <!-- Navigation -->
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
@@ -99,6 +102,9 @@
       </div>
 
       <div class="nav-actions">
+        <button type="button" id="install-app-btn" class="btn btn-secondary btn-sm" hidden>
+          Install App
+        </button>
         <a href="#register" class="btn btn-primary btn-sm">Register</a>
       </div>
     </nav>
@@ -179,31 +185,34 @@
         </div>
 
         <div class="grid-3">
-          <article class="glass-card track-card">
+          <article class="glass-card track-card" data-track="AI/ML" tabindex="0" role="button" aria-label="Select AI / ML track and register">
             <span class="track-badge">Track 01</span>
             <h3>AI / ML</h3>
             <p>
               Applied machine learning, computer vision, NLP, data-driven
               models, or intelligent automation solving a clear problem.
             </p>
+            <span class="track-cta">Select track →</span>
           </article>
 
-          <article class="glass-card track-card">
+          <article class="glass-card track-card" data-track="Web/App" tabindex="0" role="button" aria-label="Select Web / App track and register">
             <span class="track-badge">Track 02</span>
             <h3>Web / App</h3>
             <p>
               Web applications, mobile apps, developer tools, or interactive
               systems built for real-world usability and reliability.
             </p>
+            <span class="track-cta">Select track →</span>
           </article>
 
-          <article class="glass-card track-card">
+          <article class="glass-card track-card" data-track="Open Innovation" tabindex="0" role="button" aria-label="Select Open Innovation track and register">
             <span class="track-badge">Track 03</span>
             <h3>Open Innovation</h3>
             <p>
               Hardware, systems, security, campus utilities, or interdisciplinary
               ideas that go beyond standard web or ML categories.
             </p>
+            <span class="track-cta">Select track →</span>
           </article>
         </div>
       </div>
@@ -715,6 +724,11 @@
               Reach out to the conference coordinator for clarifications about
               eligibility, tracks, or slide submissions.
             </p>
+            <div class="contact-actions">
+              <a id="whatsapp-link" class="btn btn-secondary btn-sm" href="#contact" target="_blank" rel="noopener">
+                WhatsApp Coordinator
+              </a>
+            </div>
           </div>
           <div class="contact-details">
             <div class="contact-item">
@@ -723,7 +737,7 @@
             </div>
             <div class="contact-item">
               <span class="contact-label">Phone</span>
-              <strong>[PHONE]</strong>
+              <strong><a id="contact-phone-link" class="contact-link" href="tel:[PHONE]">[PHONE]</a></strong>
             </div>
             <div class="contact-item">
               <span class="contact-label">Department &amp; University</span>

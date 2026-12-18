@@ -553,9 +553,19 @@
 
   if (form) {
     const prnInputs = form.querySelectorAll('input[name$="Prn"]');
+    const syncPrnValid = (input) => {
+      const val = normalizePrn(input.value);
+      if (PRN_REGEX.test(val)) {
+        input.setAttribute("data-valid", "true");
+      } else {
+        input.removeAttribute("data-valid");
+      }
+    };
     prnInputs.forEach((input) => {
+      input.addEventListener("input", () => syncPrnValid(input));
       input.addEventListener("blur", () => {
         input.value = normalizePrn(input.value);
+        syncPrnValid(input);
       });
     });
 
@@ -737,6 +747,7 @@
           receiptCard.removeAttribute("hidden");
         }
         form.reset();
+        form.querySelectorAll('input[data-valid="true"]').forEach((el) => el.removeAttribute("data-valid"));
         member1ManuallyEdited = false;
         if (wordCountEl) {
           wordCountEl.textContent = "0 / 150 words";
@@ -828,8 +839,17 @@
   }
 
   if (slidesPrnInput) {
+    const syncSlidesPrn = () => {
+      if (PRN_REGEX.test(normalizePrn(slidesPrnInput.value))) {
+        slidesPrnInput.setAttribute("data-valid", "true");
+      } else {
+        slidesPrnInput.removeAttribute("data-valid");
+      }
+    };
+    slidesPrnInput.addEventListener("input", syncSlidesPrn);
     slidesPrnInput.addEventListener("blur", () => {
       slidesPrnInput.value = normalizePrn(slidesPrnInput.value);
+      syncSlidesPrn();
     });
   }
 
@@ -943,6 +963,7 @@
           flashButtonDone(slidesSubmitBtn, "✓ Uploaded!", "Upload slides");
         }
         slidesForm.reset();
+        if (slidesPrnInput) slidesPrnInput.removeAttribute("data-valid");
         setTimeout(resetUploadPill, 2600);
       } catch (err) {
         clearInterval(progressTimer);
@@ -963,6 +984,121 @@
       }
     });
   }
+
+  // -------------------------------------------------------
+  // 1. Track card click -> auto-select Track & scroll to #register
+  // -------------------------------------------------------
+  const trackSelect = document.getElementById("track");
+  const registerSection = document.getElementById("register");
+  document.querySelectorAll(".track-card[data-track]").forEach((card) => {
+    const selectTrackAndScroll = () => {
+      const trackVal = card.getAttribute("data-track");
+      if (trackSelect && trackVal) {
+        trackSelect.value = trackVal;
+        clearFieldError(trackSelect);
+      }
+      if (registerSection) {
+        registerSection.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    card.addEventListener("click", selectTrackAndScroll);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectTrackAndScroll();
+      }
+    });
+  });
+
+  // -------------------------------------------------------
+  // 2. Top scroll progress bar & active navbar link highlight
+  // -------------------------------------------------------
+  const scrollProgressEl = document.getElementById("scroll-progress");
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const observedSections = navLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  let scrollRaf = 0;
+  function updateScrollUI() {
+    scrollRaf = 0;
+    const doc = document.documentElement;
+    const maxScroll = doc.scrollHeight - window.innerHeight;
+    if (scrollProgressEl && maxScroll > 0) {
+      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      scrollProgressEl.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    const offsetY = window.scrollY + 140;
+    let activeId = "";
+    for (let i = 0; i < observedSections.length; i++) {
+      if (observedSections[i].offsetTop <= offsetY) {
+        activeId = observedSections[i].id;
+      }
+    }
+    navLinks.forEach((link) => {
+      const targetId = (link.getAttribute("href") || "").slice(1);
+      link.classList.toggle("is-active", targetId === activeId);
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollUI);
+    },
+    { passive: true }
+  );
+  updateScrollUI();
+
+  // -------------------------------------------------------
+  // 4. One-tap Phone & WhatsApp link wiring
+  // -------------------------------------------------------
+  const phoneLinkEl = document.getElementById("contact-phone-link");
+  const whatsappLinkEl = document.getElementById("whatsapp-link");
+  if (phoneLinkEl && whatsappLinkEl) {
+    const rawPhone = phoneLinkEl.textContent.trim();
+    const digits = rawPhone.replace(/\D/g, "");
+    if (digits.length >= 10 && !rawPhone.includes("[PHONE]")) {
+      const tenDigit = digits.slice(-10);
+      phoneLinkEl.setAttribute("href", `tel:+91${tenDigit}`);
+      whatsappLinkEl.setAttribute(
+        "href",
+        `https://wa.me/91${tenDigit}?text=${encodeURIComponent(
+          "Hi, I have a question about the IMTech Mini Conference."
+        )}`
+      );
+    } else {
+      whatsappLinkEl.setAttribute("hidden", "");
+    }
+  }
+
+  // -------------------------------------------------------
+  // 5. Smart PWA Install App button
+  // -------------------------------------------------------
+  const installAppBtn = document.getElementById("install-app-btn");
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installAppBtn) installAppBtn.removeAttribute("hidden");
+  });
+
+  if (installAppBtn) {
+    installAppBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+      installAppBtn.setAttribute("hidden", "");
+    });
+  }
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installAppBtn) installAppBtn.setAttribute("hidden", "");
+  });
 
   // Register PWA Service Worker
   if ("serviceWorker" in navigator) {
