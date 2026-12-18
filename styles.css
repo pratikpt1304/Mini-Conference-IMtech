@@ -1490,8 +1490,29 @@ input[data-valid="true"] {
   min-height: 1.3em;
 }
 
+/* SteaCode-style Glow Submit Button */
 .btn-submit {
   width: 100%;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 4px 0 #1f6ec9,
+    0 0 36px -6px rgba(77, 163, 255, 0.72);
+}
+
+.btn-submit:hover,
+.btn-submit:focus-visible {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+    0 6px 0 #1f6ec9,
+    0 0 48px -4px rgba(116, 183, 255, 0.92);
+}
+
+.btn-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
 }
 
 /* Registration Receipt */
