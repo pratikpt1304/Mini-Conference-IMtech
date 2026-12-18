@@ -682,6 +682,48 @@
   const slidesFileInput = document.getElementById("slides-file");
   const slidesStatusEl = document.getElementById("slides-status");
   const slidesSubmitBtn = document.getElementById("slides-submit-btn");
+  const uploadPill = document.getElementById("upload-pill");
+  const uploadExtEl = document.getElementById("upload-ext");
+  const uploadFilenameEl = document.getElementById("upload-filename");
+  const uploadSubEl = document.getElementById("upload-sub");
+  const uploadPctEl = document.getElementById("upload-pct");
+  const uploadProgressEl = document.getElementById("upload-progress");
+
+  function resetUploadPill() {
+    if (!uploadPill) return;
+    uploadPill.classList.remove("has-file", "is-ppt", "is-done");
+    if (uploadExtEl) uploadExtEl.textContent = "FILE";
+    if (uploadFilenameEl) uploadFilenameEl.textContent = "Choose .pdf, .ppt, or .pptx";
+    if (uploadSubEl) uploadSubEl.textContent = "Up to 15 MB · Tap to browse";
+    if (uploadPctEl) uploadPctEl.textContent = "";
+    if (uploadProgressEl) uploadProgressEl.style.width = "0%";
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1048576).toFixed(2)} MB`;
+  }
+
+  if (slidesFileInput && uploadPill) {
+    slidesFileInput.addEventListener("change", () => {
+      const file = slidesFileInput.files && slidesFileInput.files[0];
+      if (!file) {
+        resetUploadPill();
+        return;
+      }
+      const match = file.name.match(/\.([a-z0-9]+)$/i);
+      const ext = match ? match[1].toUpperCase() : "FILE";
+      uploadPill.classList.remove("is-done");
+      uploadPill.classList.add("has-file");
+      uploadPill.classList.toggle("is-ppt", ext === "PPT" || ext === "PPTX");
+      if (uploadExtEl) uploadExtEl.textContent = ext;
+      if (uploadFilenameEl) uploadFilenameEl.textContent = file.name;
+      if (uploadSubEl) uploadSubEl.textContent = `${formatBytes(file.size)} · Ready to upload`;
+      if (uploadPctEl) uploadPctEl.textContent = "";
+      if (uploadProgressEl) uploadProgressEl.style.width = "0%";
+    });
+  }
 
   function setSlidesStatus(message, type) {
     if (!slidesStatusEl) return;
@@ -746,6 +788,17 @@
       }
       setSlidesStatus("Uploading slides to Drive...", "");
 
+      let pct = 12;
+      if (uploadProgressEl) uploadProgressEl.style.width = "12%";
+      if (uploadPctEl) uploadPctEl.textContent = "12%";
+      const progressTimer = setInterval(() => {
+        if (pct < 88) {
+          pct += Math.max(2, Math.round((90 - pct) * 0.18));
+          if (uploadProgressEl) uploadProgressEl.style.width = `${pct}%`;
+          if (uploadPctEl) uploadPctEl.textContent = `${pct}%`;
+        }
+      }, 180);
+
       try {
         const fileBase64 = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -771,13 +824,21 @@
         });
 
         const result = await res.json();
+        clearInterval(progressTimer);
         if (!res.ok || !result || result.ok !== true) {
+          if (uploadProgressEl) uploadProgressEl.style.width = "0%";
+          if (uploadPctEl) uploadPctEl.textContent = "";
           setSlidesStatus(
             (result && result.error) || "Could not upload slides. Please try again.",
             "error"
           );
           return;
         }
+
+        if (uploadProgressEl) uploadProgressEl.style.width = "100%";
+        if (uploadPctEl) uploadPctEl.textContent = "100%";
+        if (uploadPill) uploadPill.classList.add("is-done");
+        if (uploadSubEl) uploadSubEl.textContent = "Saved to Drive · Pending Review";
 
         setSlidesStatus(
           `Slides uploaded for "${result.teamName}" (${result.fileName}). Status: Pending Review.`,
@@ -787,7 +848,11 @@
           flashButtonDone(slidesSubmitBtn, "✓ Uploaded!", "Upload slides");
         }
         slidesForm.reset();
+        setTimeout(resetUploadPill, 2600);
       } catch (err) {
+        clearInterval(progressTimer);
+        if (uploadProgressEl) uploadProgressEl.style.width = "0%";
+        if (uploadPctEl) uploadPctEl.textContent = "";
         setSlidesStatus(
           "Network error while uploading slides. Please try again.",
           "error"

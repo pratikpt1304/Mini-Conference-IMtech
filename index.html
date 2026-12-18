@@ -604,13 +604,25 @@
 
             <div class="field">
               <label for="slides-file">Presentation file (max 10 slides)</label>
-              <input
-                id="slides-file"
-                name="slidesFile"
-                type="file"
-                accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                required
-              />
+              <div id="upload-pill" class="upload-pill">
+                <input
+                  id="slides-file"
+                  name="slidesFile"
+                  type="file"
+                  class="upload-input"
+                  accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                  required
+                />
+                <div class="upload-badge" aria-hidden="true">
+                  <span id="upload-ext" class="upload-ext">FILE</span>
+                </div>
+                <div class="upload-meta">
+                  <span id="upload-filename" class="upload-filename">Choose .pdf, .ppt, or .pptx</span>
+                  <span id="upload-sub" class="upload-sub">Up to 15 MB · Tap to browse</span>
+                </div>
+                <span id="upload-pct" class="upload-pct" aria-hidden="true"></span>
+                <div id="upload-progress" class="upload-progress" aria-hidden="true"></div>
+              </div>
             </div>
           </div>
 
