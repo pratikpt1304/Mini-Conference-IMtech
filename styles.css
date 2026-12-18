@@ -270,6 +270,8 @@ body::-webkit-scrollbar,
 
 .btn,
 .icon-pill {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -286,9 +288,46 @@ body::-webkit-scrollbar,
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Spotlight hover glow inside buttons */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--bx, 50%) var(--by, 50%),
+    rgba(255, 255, 255, 0.35),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.btn:hover::before {
+  opacity: 1;
+}
+
+/* Click ripple */
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: rgba(255, 255, 255, 0.38);
+  animation: btnRipple 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes btnRipple {
+  to {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
 .btn:active,
 .icon-pill:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .btn {
@@ -301,30 +340,69 @@ body::-webkit-scrollbar,
   font-size: 0.88rem;
 }
 
+/* 3D Press primary pill */
 .btn-primary {
   background: var(--accent);
   color: var(--accent-text);
-  box-shadow: 0 8px 20px rgba(0, 102, 204, 0.22);
+  box-shadow: 0 4px 0 #1f6ec9, 0 10px 24px rgba(77, 163, 255, 0.28);
 }
 
 .btn-primary:hover,
 .btn-primary:focus-visible {
   background: var(--accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(0, 102, 204, 0.3);
+  box-shadow: 0 6px 0 #1f6ec9, 0 14px 28px rgba(77, 163, 255, 0.36);
 }
 
+.btn-primary:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 1px 0 #1f6ec9, 0 4px 10px rgba(77, 163, 255, 0.22);
+}
+
+/* Liquid Fill + Border Chase secondary pill */
 .btn-secondary {
   background: var(--glass-bg);
   color: var(--text);
   border-color: var(--glass-border);
   backdrop-filter: blur(var(--blur));
   -webkit-backdrop-filter: blur(var(--blur));
+  box-shadow: var(--glass-highlight);
+}
+
+.btn-secondary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(77, 163, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-secondary:hover::after,
+.btn-secondary:focus-visible::after {
+  transform: translateX(110%);
 }
 
 .btn-secondary:hover,
 .btn-secondary:focus-visible {
   border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(77, 163, 255, 0.16), var(--glass-highlight);
+}
+
+/* Success morph state */
+.btn.is-done {
+  background: var(--success) !important;
+  color: #051b0e !important;
+  border-color: var(--success) !important;
+  box-shadow: 0 4px 0 #166534, 0 10px 24px rgba(74, 222, 128, 0.28) !important;
 }
 
 .icon-pill {

@@ -174,10 +174,7 @@
     downloadReceiptBtn.addEventListener("click", () => {
       if (!lastReceiptData) return;
       downloadReceiptImage(lastReceiptData);
-      downloadReceiptBtn.textContent = "Downloaded!";
-      setTimeout(() => {
-        downloadReceiptBtn.textContent = "Download receipt";
-      }, 2000);
+      flashButtonDone(downloadReceiptBtn, "✓ Downloaded!", "Download receipt");
     });
   }
 
@@ -291,6 +288,66 @@
         scene3d.style.transform = "";
       });
     }
+
+    // Spotlight + subtle magnetic pull on pill buttons
+    document.querySelectorAll(".btn").forEach((btn) => {
+      const isMagnetic = Boolean(btn.closest(".hero-actions, .nav-actions"));
+      let btnRaf = 0;
+
+      btn.addEventListener("mousemove", (e) => {
+        if (btnRaf) return;
+        btnRaf = requestAnimationFrame(() => {
+          btnRaf = 0;
+          const rect = btn.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          btn.style.setProperty("--bx", `${px.toFixed(0)}px`);
+          btn.style.setProperty("--by", `${py.toFixed(0)}px`);
+
+          if (isMagnetic) {
+            const dx = ((px / rect.width) - 0.5) * 6;
+            const dy = ((py / rect.height) - 0.5) * 5;
+            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0)`;
+          }
+        });
+      });
+
+      btn.addEventListener("mouseleave", () => {
+        if (btnRaf) {
+          cancelAnimationFrame(btnRaf);
+          btnRaf = 0;
+        }
+        if (isMagnetic) btn.style.transform = "";
+      });
+    });
+  }
+
+  // Click ripple on all .btn pills
+  if (!prefersReducedMotion) {
+    document.addEventListener("pointerdown", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest(".btn") : null;
+      if (!btn || btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.9;
+      const ripple = document.createElement("span");
+      ripple.className = "btn-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left}px`;
+      ripple.style.top = `${e.clientY - rect.top}px`;
+      btn.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    });
+  }
+
+  function flashButtonDone(btn, doneText, defaultText) {
+    if (!btn) return;
+    btn.classList.add("is-done");
+    btn.textContent = doneText;
+    setTimeout(() => {
+      btn.classList.remove("is-done");
+      btn.textContent = defaultText;
+    }, 2200);
   }
 
   // -------------------------------------------------------
@@ -559,6 +616,9 @@
           `Registration saved for "${result.teamName}" (${result.memberCount} members · ${result.track}).`,
           "success"
         );
+        if (submitBtn) {
+          flashButtonDone(submitBtn, "✓ Registered!", "Submit registration");
+        }
         if (receiptCard && receiptTextEl) {
           const savedTime = result.timestamp || new Date().toLocaleString();
           lastReceiptData = {
@@ -606,7 +666,9 @@
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = "Submit registration";
+          if (!submitBtn.classList.contains("is-done")) {
+            submitBtn.textContent = "Submit registration";
+          }
         }
       }
     });
@@ -721,6 +783,9 @@
           `Slides uploaded for "${result.teamName}" (${result.fileName}). Status: Pending Review.`,
           "success"
         );
+        if (slidesSubmitBtn) {
+          flashButtonDone(slidesSubmitBtn, "✓ Uploaded!", "Upload slides");
+        }
         slidesForm.reset();
       } catch (err) {
         setSlidesStatus(
@@ -730,7 +795,9 @@
       } finally {
         if (slidesSubmitBtn) {
           slidesSubmitBtn.disabled = false;
-          slidesSubmitBtn.textContent = "Upload slides";
+          if (!slidesSubmitBtn.classList.contains("is-done")) {
+            slidesSubmitBtn.textContent = "Upload slides";
+          }
         }
       }
     });
