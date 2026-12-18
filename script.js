@@ -6,6 +6,25 @@
   const root = document.documentElement;
   root.setAttribute("data-theme", "dark");
 
+  const loaderOverlay = document.getElementById("loader-overlay");
+  const loaderText = document.getElementById("loader-text");
+
+  function showLoader(message) {
+    if (loaderText && message) loaderText.textContent = message;
+    if (loaderOverlay) loaderOverlay.classList.add("is-active");
+  }
+
+  function hideLoader() {
+    if (loaderOverlay) loaderOverlay.classList.remove("is-active");
+  }
+
+  // Hide initial refresh sand-timer once page is ready (with 1.4s failsafe)
+  const initialLoaderFailsafe = setTimeout(hideLoader, 1400);
+  window.addEventListener("load", () => {
+    clearTimeout(initialLoaderFailsafe);
+    setTimeout(hideLoader, 450);
+  });
+
   const form = document.getElementById("registration-form");
   const formStatus = document.getElementById("form-status");
   const leaderNameInput = document.getElementById("leader-name");
@@ -594,6 +613,7 @@
         submitBtn.textContent = "Submitting...";
       }
       setStatus("Saving registration...", "");
+      showLoader("Saving team registration...");
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
@@ -664,6 +684,7 @@
           "error"
         );
       } finally {
+        hideLoader();
         if (submitBtn) {
           submitBtn.disabled = false;
           if (!submitBtn.classList.contains("is-done")) {
@@ -787,6 +808,7 @@
         slidesSubmitBtn.textContent = "Uploading...";
       }
       setSlidesStatus("Uploading slides to Drive...", "");
+      showLoader("Uploading slides to Drive...");
 
       let pct = 12;
       if (uploadProgressEl) uploadProgressEl.style.width = "12%";
@@ -858,6 +880,7 @@
           "error"
         );
       } finally {
+        hideLoader();
         if (slidesSubmitBtn) {
           slidesSubmitBtn.disabled = false;
           if (!slidesSubmitBtn.classList.contains("is-done")) {

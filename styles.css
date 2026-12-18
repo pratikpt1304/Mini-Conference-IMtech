@@ -1595,6 +1595,144 @@ textarea[aria-invalid="true"] {
 }
 
 /* =========================================================
+   Sand Timer Loading Screen Overlay
+   ========================================================= */
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 7, 14, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.loader-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.loader-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 28px 34px;
+  border-radius: 28px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  min-width: 230px;
+}
+
+.loader-text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.hourglass {
+  position: relative;
+  width: 54px;
+  height: 76px;
+  animation: hgFlip 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.hg-cap {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(77, 163, 255, 0.55);
+}
+
+.hg-top { top: 0; }
+.hg-bottom { bottom: 0; }
+
+.hg-glass {
+  position: absolute;
+  inset: 6px 8px;
+  overflow: hidden;
+  clip-path: polygon(0% 0%, 100% 0%, 56% 49%, 56% 51%, 100% 100%, 0% 100%, 44% 51%, 44% 49%);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.hg-sand-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
+  background: linear-gradient(180deg, #74b7ff, var(--accent));
+  transform-origin: bottom center;
+  animation: hgDrain 2.4s linear infinite;
+}
+
+.hg-sand-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  background: linear-gradient(180deg, var(--accent), #1f6ec9);
+  transform-origin: bottom center;
+  animation: hgFill 2.4s linear infinite;
+}
+
+.hg-stream {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 2.5px;
+  height: 52%;
+  margin-left: -1.25px;
+  background: #74b7ff;
+  animation: hgStream 2.4s linear infinite;
+}
+
+@keyframes hgFlip {
+  0%, 78%   { transform: rotate(0deg); }
+  100%      { transform: rotate(180deg); }
+}
+
+@keyframes hgDrain {
+  0%        { transform: scaleY(1); }
+  78%, 100% { transform: scaleY(0); }
+}
+
+@keyframes hgFill {
+  0%        { transform: scaleY(0); }
+  78%, 100% { transform: scaleY(1); }
+}
+
+@keyframes hgStream {
+  0%, 76%   { opacity: 1; }
+  78%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hourglass,
+  .hg-sand-top,
+  .hg-sand-bottom,
+  .hg-stream {
+    animation: none;
+  }
+}
+
+/* =========================================================
    Responsive Breakpoints (Mobile-first -> Tablet/Desktop)
    ========================================================= */
 

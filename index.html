@@ -24,6 +24,22 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Sand Timer Loading Overlay (page refresh & async actions) -->
+  <div id="loader-overlay" class="loader-overlay is-active" role="status" aria-live="polite" aria-label="Loading">
+    <div class="loader-card">
+      <div class="hourglass" aria-hidden="true">
+        <span class="hg-cap hg-top"></span>
+        <span class="hg-cap hg-bottom"></span>
+        <div class="hg-glass">
+          <span class="hg-sand-top"></span>
+          <span class="hg-stream"></span>
+          <span class="hg-sand-bottom"></span>
+        </div>
+      </div>
+      <p id="loader-text" class="loader-text">Loading IMTech Mini Conference...</p>
+    </div>
+  </div>
+
   <!-- Background campus video, scrim & ambient glow for frosted glass depth -->
   <div class="ambient-bg" aria-hidden="true">
     <video
