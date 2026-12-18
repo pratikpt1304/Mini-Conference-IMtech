@@ -282,9 +282,12 @@
   }
 
   // -------------------------------------------------------
-  // Smooth fade-in for looping campus background video
+  // Smooth fade-in for looping campus background video (pauses off-screen for 60fps scroll)
   // -------------------------------------------------------
   const bgVideo = document.getElementById("bg-video");
+  const heroEl = document.querySelector(".hero");
+  let heroInView = true;
+
   if (bgVideo) {
     if (prefersReducedMotion) {
       bgVideo.pause();
@@ -304,6 +307,8 @@
   // -------------------------------------------------------
   const scene3dEl = document.getElementById("scene-3d");
   const cube3dEl = scene3dEl ? scene3dEl.querySelector(".cube-3d") : null;
+  let cubeLoopRunning = false;
+
   if (scene3dEl && cube3dEl) {
     let rotX = -16;
     let rotY = 24;
@@ -317,6 +322,10 @@
       cube3dEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
     } else {
       const tickCube = () => {
+        if (!heroInView || document.hidden) {
+          cubeLoopRunning = false;
+          return;
+        }
         if (!isDragging) {
           rotY += 0.32 + velY;
           rotX += velX;
@@ -328,7 +337,33 @@
         cube3dEl.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
         requestAnimationFrame(tickCube);
       };
-      requestAnimationFrame(tickCube);
+
+      const startCubeLoop = () => {
+        if (!cubeLoopRunning && heroInView && !document.hidden) {
+          cubeLoopRunning = true;
+          requestAnimationFrame(tickCube);
+        }
+      };
+      startCubeLoop();
+
+      if (heroEl && "IntersectionObserver" in window) {
+        const heroObs = new IntersectionObserver(
+          (entries) => {
+            heroInView = entries[0].isIntersecting;
+            if (bgVideo && !prefersReducedMotion) {
+              if (heroInView) bgVideo.play().catch(() => {});
+              else bgVideo.pause();
+            }
+            if (heroInView) startCubeLoop();
+          },
+          { threshold: 0.02 }
+        );
+        heroObs.observe(heroEl);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && heroInView) startCubeLoop();
+      });
 
       scene3dEl.addEventListener("pointerdown", (e) => {
         isDragging = true;

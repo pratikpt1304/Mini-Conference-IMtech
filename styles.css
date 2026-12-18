@@ -28,7 +28,7 @@
   --radius-card: 28px;
   --radius-input: 16px;
   --radius-pill: 9999px;
-  --blur: 24px;
+  --blur: 14px;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -161,23 +161,22 @@ body::-webkit-scrollbar,
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(72px);
 }
 
 .orb-1 {
-  width: 340px;
-  height: 340px;
-  top: -80px;
-  right: -80px;
-  background: var(--orb-1);
+  width: 440px;
+  height: 440px;
+  top: -120px;
+  right: -120px;
+  background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
 }
 
 .orb-2 {
-  width: 380px;
-  height: 380px;
-  bottom: 10%;
-  left: -120px;
-  background: var(--orb-2);
+  width: 480px;
+  height: 480px;
+  bottom: 5%;
+  left: -150px;
+  background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
 }
 
 .container {
@@ -745,8 +744,8 @@ body::-webkit-scrollbar,
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(var(--blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
   box-shadow: var(--glass-shadow), var(--glass-highlight);
   padding: 26px;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
