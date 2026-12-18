@@ -24,18 +24,41 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Sand Timer Loading Overlay (page refresh & async actions) -->
+  <!-- Liquid Glass Sand Timer Loading Overlay -->
   <div id="loader-overlay" class="loader-overlay is-active" role="status" aria-live="polite" aria-label="Loading">
     <div class="loader-card">
-      <div class="hourglass" aria-hidden="true">
-        <span class="hg-cap hg-top"></span>
-        <span class="hg-cap hg-bottom"></span>
-        <div class="hg-glass">
-          <span class="hg-sand-top"></span>
-          <span class="hg-stream"></span>
-          <span class="hg-sand-bottom"></span>
-        </div>
+      <div class="loader-halo" aria-hidden="true">
+        <div class="loader-ring"></div>
+        <svg class="hourglass-svg" viewBox="0 0 64 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hgSandGrad" x1="32" y1="12" x2="32" y2="76" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8ECAFF" />
+              <stop offset="100%" stop-color="#0066CC" />
+            </linearGradient>
+            <clipPath id="hgClip">
+              <path d="M16 14 H48 C48 30 35 40 34 44 C35 48 48 58 48 74 H16 C16 58 29 48 30 44 C29 40 16 30 16 14 Z" />
+            </clipPath>
+          </defs>
+          <!-- Frosted glass bulb -->
+          <path
+            d="M15 13 H49 C49 30 36 40 34.5 44 C36 48 49 58 49 75 H15 C15 58 28 48 29.5 44 C28 40 15 30 15 13 Z"
+            fill="rgba(255,255,255,0.06)"
+            stroke="rgba(255,255,255,0.34)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <!-- Animated sand inside curved clip -->
+          <g clip-path="url(#hgClip)">
+            <rect class="hg-top-fill" x="14" y="13" width="36" height="31" fill="url(#hgSandGrad)" />
+            <rect class="hg-bottom-fill" x="14" y="44" width="36" height="32" fill="url(#hgSandGrad)" />
+            <line class="hg-fall-line" x1="32" y1="43" x2="32" y2="75" stroke="#8ECAFF" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <!-- Metallic glass caps -->
+          <rect x="11" y="8" width="42" height="5" rx="2.5" fill="#4DA3FF" />
+          <rect x="11" y="75" width="42" height="5" rx="2.5" fill="#4DA3FF" />
+        </svg>
       </div>
+      <p class="loader-kicker">IMTech · Sanjivani University</p>
       <p id="loader-text" class="loader-text">Loading IMTech Mini Conference...</p>
     </div>
   </div>
