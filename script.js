@@ -1100,6 +1100,139 @@
     if (installAppBtn) installAppBtn.setAttribute("hidden", "");
   });
 
+  // -------------------------------------------------------
+  // Check Team & Slide Status (by PRN)
+  // -------------------------------------------------------
+  const statusCheckForm = document.getElementById("status-check-form");
+  const statusPrnInput = document.getElementById("status-prn");
+  const checkStatusBtn = document.getElementById("check-status-btn");
+  const checkStatusResult = document.getElementById("check-status-result");
+
+  function setCheckResult(msg, type) {
+    if (!checkStatusResult) return;
+    checkStatusResult.textContent = msg;
+    checkStatusResult.classList.remove("is-error", "is-success");
+    if (type === "error") checkStatusResult.classList.add("is-error");
+    if (type === "success") checkStatusResult.classList.add("is-success");
+  }
+
+  if (statusPrnInput) {
+    const syncStatusPrn = () => {
+      if (PRN_REGEX.test(normalizePrn(statusPrnInput.value))) {
+        statusPrnInput.setAttribute("data-valid", "true");
+      } else {
+        statusPrnInput.removeAttribute("data-valid");
+      }
+    };
+    statusPrnInput.addEventListener("input", () => {
+      clearFieldError(statusPrnInput);
+      syncStatusPrn();
+    });
+    statusPrnInput.addEventListener("blur", () => {
+      statusPrnInput.value = normalizePrn(statusPrnInput.value);
+      syncStatusPrn();
+    });
+  }
+
+  if (statusCheckForm) {
+    statusCheckForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearFieldError(statusPrnInput);
+      const prn = normalizePrn(statusPrnInput.value);
+      statusPrnInput.value = prn;
+
+      if (!PRN_REGEX.test(prn)) {
+        setFieldError(statusPrnInput, "Use 12-char PRN format (e.g. 2126PMIM1039).");
+        statusPrnInput.focus();
+        setCheckResult("Enter a valid PRN.", "error");
+        return;
+      }
+
+      if (checkStatusBtn) checkStatusBtn.disabled = true;
+      setCheckResult("Checking team status...", "");
+      showLoader("Checking team status...");
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "checkStatus", prn }),
+        });
+        const result = await res.json();
+        if (!res.ok || !result || result.ok !== true) {
+          setCheckResult(
+            (result && result.error) || "Could not find registration for that PRN.",
+            "error"
+          );
+          return;
+        }
+        setCheckResult(
+          `Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
+          "success"
+        );
+      } catch (err) {
+        setCheckResult("Network error while checking status. Please try again.", "error");
+      } finally {
+        hideLoader();
+        if (checkStatusBtn) checkStatusBtn.disabled = false;
+      }
+    });
+  }
+
+  // -------------------------------------------------------
+  // Add to Calendar (.ics download)
+  // -------------------------------------------------------
+  const addCalendarBtn = document.getElementById("add-calendar-btn");
+  const calendarNoteEl = document.getElementById("calendar-note");
+  const eventDateRefEl = document.getElementById("event-date-ref");
+
+  if (addCalendarBtn && eventDateRefEl) {
+    addCalendarBtn.addEventListener("click", () => {
+      const rawDate = eventDateRefEl.textContent.trim();
+      if (!rawDate || rawDate.includes("[DATE]")) {
+        if (calendarNoteEl) calendarNoteEl.textContent = "Event date will be announced soon.";
+        return;
+      }
+
+      const parsed = new Date(rawDate);
+      if (Number.isNaN(parsed.getTime())) {
+        if (calendarNoteEl) calendarNoteEl.textContent = "Calendar file available once exact date is set.";
+        return;
+      }
+
+      const pad = (n) => String(n).padStart(2, "0");
+      const y = parsed.getFullYear();
+      const m = pad(parsed.getMonth() + 1);
+      const d = pad(parsed.getDate());
+      const dtStart = `${y}${m}${d}T090000`;
+      const dtEnd = `${y}${m}${d}T170000`;
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//IMTech//Mini Conference//EN",
+        "BEGIN:VEVENT",
+        `UID:imtech-mc-${y}${m}${d}@sanjivaniuniversity.edu`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        "SUMMARY:IMTech Mini Conference · Sanjivani University",
+        "DESCRIPTION:Compulsory for FY I.M.Tech students. 6 min talk + 2 min Q&A. Venue announced on event day.",
+        "LOCATION:Sanjivani University (Venue announced on event day)",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "IMTech-Mini-Conference.ics";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      flashButtonDone(addCalendarBtn, "✓ Added!", "Add to Calendar (.ics)");
+    });
+  }
+
   // Register PWA Service Worker
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

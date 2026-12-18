@@ -1542,6 +1542,47 @@ input[data-valid="true"] {
   gap: 24px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.schedule-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-check-card {
+  margin-top: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.status-check-head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.status-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-prn-field {
+  flex: 1 1 240px;
+}
+
 .contact-copy {
   margin: 0;
   color: var(--text-muted);

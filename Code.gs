@@ -147,6 +147,51 @@ function handleSlideUpload(data) {
   });
 }
 
+function handleStatusCheck(data) {
+  const prn = String(data.prn || "").trim().toUpperCase();
+  if (!PRN_REGEX.test(prn)) {
+    return jsonResponse({ ok: false, error: "Invalid PRN format (e.g. 2126PMIM1039)." });
+  }
+
+  const sheet = getOrCreateSheet();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return jsonResponse({ ok: false, error: "PRN " + prn + " is not registered yet." });
+  }
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  let matchedIdx = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][PRN_COL_INDEX] || "").trim().toUpperCase() === prn) {
+      matchedIdx = i;
+      break;
+    }
+  }
+
+  if (matchedIdx === -1) {
+    return jsonResponse({ ok: false, error: "PRN " + prn + " is not registered yet." });
+  }
+
+  let topIdx = matchedIdx;
+  while (topIdx > 0 && !String(rows[topIdx][0] || "").trim()) {
+    topIdx--;
+  }
+
+  const teamName = String(rows[topIdx][0] || "").trim();
+  const track = String(rows[topIdx][6] || "").trim();
+  const projectTitle = String(rows[topIdx][7] || "").trim();
+  const slidesLink = String(rows[topIdx][10] || "").trim();
+  const slideStatus = String(rows[topIdx][11] || "").trim() || (slidesLink ? "Pending Review" : "Not Uploaded");
+
+  return jsonResponse({
+    ok: true,
+    teamName: teamName,
+    track: track,
+    projectTitle: projectTitle,
+    slideStatus: slideStatus,
+  });
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
@@ -166,6 +211,9 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     if (data && data.action === "uploadSlides") {
       return handleSlideUpload(data);
+    }
+    if (data && data.action === "checkStatus") {
+      return handleStatusCheck(data);
     }
 
     const members = Array.isArray(data.members) ? data.members : [];

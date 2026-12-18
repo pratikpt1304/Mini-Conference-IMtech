@@ -314,9 +314,15 @@
           <p class="section-kicker">Timeline</p>
           <h2 id="schedule-title" class="section-title">Schedule.</h2>
           <p class="section-lead">
-            Key milestones leading up to and on <strong>[DATE]</strong>. Venue
+            Key milestones leading up to and on <strong id="event-date-ref">[DATE]</strong>. Venue
             will be announced on event day.
           </p>
+          <div class="schedule-actions">
+            <button type="button" id="add-calendar-btn" class="btn btn-secondary btn-sm">
+              Add to Calendar (.ics)
+            </button>
+            <span id="calendar-note" class="field-hint-inline" role="status" aria-live="polite"></span>
+          </div>
         </div>
 
         <div class="glass-card schedule-card">
@@ -681,6 +687,33 @@
             </button>
           </div>
         </form>
+
+        <div class="glass-card status-check-card">
+          <div class="status-check-head">
+            <div>
+              <p class="section-kicker">Verify Submission</p>
+              <h3>Check Team &amp; Slide Status</h3>
+            </div>
+          </div>
+          <form id="status-check-form" class="status-check-row" novalidate>
+            <div class="field status-prn-field">
+              <label for="status-prn" class="sr-only">Enter registered PRN</label>
+              <input
+                id="status-prn"
+                name="statusPrn"
+                type="text"
+                placeholder="Enter your PRN (e.g. 2126PMIM1039)"
+                autocapitalize="characters"
+                maxlength="12"
+                required
+              />
+            </div>
+            <button type="submit" id="check-status-btn" class="btn btn-secondary btn-sm">
+              Check status
+            </button>
+          </form>
+          <p id="check-status-result" class="form-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
     </section>
 
