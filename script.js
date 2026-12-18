@@ -244,6 +244,79 @@
   }
 
   // -------------------------------------------------------
+  // Interactive 360° draggable 3D cube (stays in place, mouse + touch)
+  // -------------------------------------------------------
+  const scene3dEl = document.getElementById("scene-3d");
+  const cube3dEl = scene3dEl ? scene3dEl.querySelector(".cube-3d") : null;
+  if (scene3dEl && cube3dEl) {
+    let rotX = -16;
+    let rotY = 24;
+    let velX = 0;
+    let velY = 0;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    if (prefersReducedMotion) {
+      cube3dEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    } else {
+      const tickCube = () => {
+        if (!isDragging) {
+          rotY += 0.32 + velY;
+          rotX += velX;
+          velX *= 0.92;
+          velY *= 0.92;
+          if (Math.abs(velX) < 0.01) velX = 0;
+          if (Math.abs(velY) < 0.01) velY = 0;
+        }
+        cube3dEl.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        requestAnimationFrame(tickCube);
+      };
+      requestAnimationFrame(tickCube);
+
+      scene3dEl.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        velX = 0;
+        velY = 0;
+        scene3dEl.classList.add("is-dragging");
+        if (scene3dEl.setPointerCapture) {
+          try {
+            scene3dEl.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+      });
+
+      scene3dEl.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        velY = dx * 0.45;
+        velX = -dy * 0.45;
+        rotY += velY;
+        rotX += velX;
+      });
+
+      const stopDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        scene3dEl.classList.remove("is-dragging");
+        if (scene3dEl.releasePointerCapture && e && e.pointerId !== undefined) {
+          try {
+            scene3dEl.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+      };
+
+      scene3dEl.addEventListener("pointerup", stopDrag);
+      scene3dEl.addEventListener("pointercancel", stopDrag);
+    }
+  }
+
+  // -------------------------------------------------------
   // Subtle 3D tilt on glass cards & stat pills (desktop pointer)
   // -------------------------------------------------------
   const supportsFinePointer =

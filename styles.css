@@ -224,6 +224,7 @@ body::-webkit-scrollbar,
   font-size: 0.95rem;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .brand-univ {
@@ -470,7 +471,15 @@ body::-webkit-scrollbar,
   width: 240px;
   height: 240px;
   transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scene-3d.is-dragging {
+  cursor: grabbing;
 }
 
 .orbit-ring {
@@ -503,7 +512,7 @@ body::-webkit-scrollbar,
   margin-top: -56px;
   margin-left: -56px;
   transform-style: preserve-3d;
-  animation: spinCube3D 18s linear infinite;
+  will-change: transform;
 }
 
 .cube-face {
@@ -545,6 +554,7 @@ body::-webkit-scrollbar,
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-highlight);
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .chip-1 {
