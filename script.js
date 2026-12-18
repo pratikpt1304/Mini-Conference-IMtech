@@ -18,11 +18,66 @@
     if (loaderOverlay) loaderOverlay.classList.remove("is-active");
   }
 
+  const toastPill = document.getElementById("toast-pill");
+  const toastMsg = document.getElementById("toast-msg");
+  let toastTimer = 0;
+
+  function showToast(message, type) {
+    if (!toastPill || !toastMsg) return;
+    clearTimeout(toastTimer);
+    toastMsg.textContent = message;
+    toastPill.classList.remove("is-success", "is-error", "is-visible");
+    if (type === "success") toastPill.classList.add("is-success");
+    if (type === "error") toastPill.classList.add("is-error");
+    void toastPill.offsetWidth;
+    toastPill.classList.add("is-visible");
+    toastTimer = setTimeout(() => {
+      toastPill.classList.remove("is-visible");
+    }, 3200);
+  }
+
+  function animateHeroStats() {
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const statEls = document.querySelectorAll(".hero-stats .stat-value");
+    if (statEls.length < 4) return;
+
+    const specs = [
+      { el: statEls[0], format: (p) => `~${Math.round(118 * p)}` },
+      { el: statEls[1], format: (p) => `${Math.round(3 * p)}–${Math.round(4 * p)}` },
+      { el: statEls[2], format: (p) => `${Math.round(6 * p)} + ${Math.round(2 * p)}` },
+      { el: statEls[3], format: (p) => `${Math.round(10 * p)}` },
+    ];
+    const start = performance.now();
+    const duration = 850;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      specs.forEach((s) => {
+        s.el.textContent = s.format(eased);
+      });
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   // Hide initial refresh sand-timer once page is ready (with 1.4s failsafe)
-  const initialLoaderFailsafe = setTimeout(hideLoader, 1400);
+  let statsStarted = false;
+  const finishInitialLoad = () => {
+    hideLoader();
+    if (!statsStarted) {
+      statsStarted = true;
+      animateHeroStats();
+    }
+  };
+  const initialLoaderFailsafe = setTimeout(finishInitialLoad, 1400);
   window.addEventListener("load", () => {
     clearTimeout(initialLoaderFailsafe);
-    setTimeout(hideLoader, 450);
+    setTimeout(finishInitialLoad, 450);
   });
 
   const form = document.getElementById("registration-form");
@@ -194,6 +249,7 @@
       if (!lastReceiptData) return;
       downloadReceiptImage(lastReceiptData);
       flashButtonDone(downloadReceiptBtn, "✓ Downloaded!", "Download receipt");
+      showToast("Registration pass PNG downloaded!", "success");
     });
   }
 
@@ -711,6 +767,7 @@
             (result && result.error) ||
             "Could not save registration. Please try again.";
           setStatus(errMsg, "error");
+          showToast(errMsg, "error");
           return;
         }
 
@@ -719,6 +776,7 @@
           `Registration saved for "${result.teamName}" (${result.memberCount} members · ${result.track}).`,
           "success"
         );
+        showToast(`"${result.teamName}" registered!`, "success");
         if (submitBtn) {
           flashButtonDone(submitBtn, "✓ Registered!", "Submit registration");
         }
@@ -959,6 +1017,7 @@
           `Slides uploaded for "${result.teamName}" (${result.fileName}). Status: Pending Review.`,
           "success"
         );
+        showToast(`Slides uploaded for "${result.teamName}"!`, "success");
         if (slidesSubmitBtn) {
           flashButtonDone(slidesSubmitBtn, "✓ Uploaded!", "Upload slides");
         }
@@ -1040,6 +1099,35 @@
       const targetId = (link.getAttribute("href") || "").slice(1);
       link.classList.toggle("is-active", targetId === activeId);
     });
+
+    if (backToTopBtn) {
+      backToTopBtn.classList.toggle("is-visible", window.scrollY > 420);
+    }
+  }
+
+  const backToTopBtn = document.getElementById("back-to-top");
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  // Bento cursor-tracking border glow (#tracks & #rules)
+  if (supportsFinePointer && !prefersReducedMotion) {
+    document
+      .querySelectorAll("#tracks .glass-card, #rules .glass-card")
+      .forEach((card) => {
+        let glowRaf = 0;
+        card.addEventListener("mousemove", (e) => {
+          if (glowRaf) return;
+          glowRaf = requestAnimationFrame(() => {
+            glowRaf = 0;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--gx", `${(e.clientX - rect.left).toFixed(0)}px`);
+            card.style.setProperty("--gy", `${(e.clientY - rect.top).toFixed(0)}px`);
+          });
+        });
+      });
   }
 
   window.addEventListener(
@@ -1230,6 +1318,7 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       flashButtonDone(addCalendarBtn, "✓ Added!", "Add to Calendar (.ics)");
+      showToast("Event calendar (.ics) downloaded!", "success");
     });
   }
 
