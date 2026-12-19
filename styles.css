@@ -1047,6 +1047,11 @@ body::-webkit-scrollbar,
   gap: 24px;
 }
 
+.form-card[hidden],
+.register-launcher[hidden] {
+  display: none;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: 1fr;

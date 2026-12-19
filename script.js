@@ -1425,12 +1425,6 @@
     });
   }
 
-  document.querySelectorAll('a[href="#register"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      openRegistrationForm(false);
-    });
-  });
-
   document.querySelectorAll(".track-card[data-track]").forEach((card) => {
     const selectTrackAndScroll = () => {
       const trackVal = card.getAttribute("data-track");
