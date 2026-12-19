@@ -767,10 +767,9 @@ function generateAttendanceSheet() {
     "Track",
     "Student Name",
     "PRN",
-    "Present",
-    "Signature (Print)",
+    "Signature",
   ];
-  const attWidths = [50, 95, 175, 130, 210, 145, 90, 175];
+  const attWidths = [50, 95, 175, 130, 220, 150, 240];
 
   let attSheet = ss.getSheetByName("Attendance");
   if (attSheet) {
@@ -779,31 +778,19 @@ function generateAttendanceSheet() {
     attSheet = ss.insertSheet("Attendance");
   }
 
-  // Title + live present count formula in Row 1
-  attSheet.getRange(1, 1, 1, attHeaders.length - 2).merge();
+  // Title banner
+  attSheet.getRange(1, 1, 1, attHeaders.length).merge();
   attSheet
     .getRange(1, 1)
-    .setValue("IMTech Mini Conference · Sanjivani University — Attendance Sheet")
+    .setValue(
+      "IMTech Mini Conference · Sanjivani University — Attendance Sheet (Total Students: " +
+        students.length +
+        ")"
+    )
     .setFontWeight("bold")
     .setFontSize(12)
     .setBackground("#1D1D1F")
     .setFontColor("#FFFFFF")
-    .setVerticalAlignment("middle");
-
-  attSheet.getRange(1, attHeaders.length - 1, 1, 2).merge();
-  const lastDataRow = students.length + 2;
-  attSheet
-    .getRange(1, attHeaders.length - 1)
-    .setFormula(
-      students.length > 0
-        ? '="Present: " & COUNTIF(G3:G' + lastDataRow + ',TRUE) & " / ' + students.length + '"'
-        : '"Present: 0 / 0"'
-    )
-    .setFontWeight("bold")
-    .setFontSize(11)
-    .setBackground("#0066CC")
-    .setFontColor("#FFFFFF")
-    .setHorizontalAlignment("center")
     .setVerticalAlignment("middle");
   attSheet.setRowHeight(1, 36);
 
@@ -826,7 +813,6 @@ function generateAttendanceSheet() {
       s.track,
       s.name,
       s.prn,
-      false,
       "",
     ]);
     const bodyRange = attSheet.getRange(3, 1, rows.length, attHeaders.length);
@@ -835,9 +821,8 @@ function generateAttendanceSheet() {
       .setVerticalAlignment("middle")
       .setBorder(true, true, true, true, true, true);
     attSheet.getRange(3, 1, rows.length, 2).setHorizontalAlignment("center");
-    attSheet.getRange(3, 6, rows.length, 2).setHorizontalAlignment("center");
-    attSheet.getRange(3, 7, rows.length, 1).insertCheckboxes();
-    attSheet.setRowHeights(3, rows.length, 28);
+    attSheet.getRange(3, 6, rows.length, 1).setHorizontalAlignment("center");
+    attSheet.setRowHeights(3, rows.length, 34);
   }
 
   for (let c = 0; c < attWidths.length; c++) {
@@ -847,6 +832,6 @@ function generateAttendanceSheet() {
   SpreadsheetApp.getUi().alert(
     "'Attendance' sheet created for " +
       students.length +
-      " students! Tick checkboxes for soft copy or press Ctrl+P to print."
+      " students with Signature column! Press Ctrl+P to print."
   );
 }
