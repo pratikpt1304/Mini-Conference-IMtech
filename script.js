@@ -1710,6 +1710,18 @@
             card.appendChild(title);
             card.appendChild(score);
             card.appendChild(meta);
+
+            if (Array.isArray(w.members) && w.members.length > 0) {
+              const ul = document.createElement("ul");
+              ul.className = "winner-members";
+              w.members.forEach((name) => {
+                const li = document.createElement("li");
+                li.textContent = name;
+                ul.appendChild(li);
+              });
+              card.appendChild(ul);
+            }
+
             winnersGrid.appendChild(card);
           });
           winnersSection.removeAttribute("hidden");

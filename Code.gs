@@ -69,11 +69,21 @@ function doGet() {
         for (let r = 0; r < evalRows.length; r++) {
           const rawTotal = evalRows[r][10];
           if (rawTotal !== "" && rawTotal !== null && !isNaN(Number(rawTotal))) {
+            const rawMembers = String(evalRows[r][4] || "")
+              .split(/\r?\n/)
+              .map((line) =>
+                line
+                  .replace(/^\d+\.\s*/, "")
+                  .replace(/\s*\([0-9A-Z]{10,14}\)\s*$/i, "")
+                  .trim()
+              )
+              .filter(Boolean);
             scored.push({
               teamNo: String(evalRows[r][0] || "").trim(),
               track: String(evalRows[r][1] || "").trim(),
               teamName: String(evalRows[r][2] || "").trim(),
               projectTitle: String(evalRows[r][3] || "").trim(),
+              members: rawMembers,
               total: Number(rawTotal),
             });
           }
@@ -88,6 +98,7 @@ function doGet() {
             teamName: scored[i].teamName,
             track: scored[i].track,
             projectTitle: scored[i].projectTitle,
+            members: scored[i].members,
             total: scored[i].total,
           });
         }
