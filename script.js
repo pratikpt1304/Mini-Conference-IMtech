@@ -1385,9 +1385,56 @@
   // -------------------------------------------------------
   const trackSelect = document.getElementById("track");
   const registerSection = document.getElementById("register");
+  const registerLauncher = document.getElementById("register-launcher");
+  const openRegisterFormBtn = document.getElementById("open-register-form-btn");
+  const closeRegisterFormBtn = document.getElementById("close-register-form-btn");
+
+  const openRegistrationForm = (focusFirst = true) => {
+    if (!form) return;
+    if (registerLauncher) registerLauncher.setAttribute("hidden", "");
+    if (form.hasAttribute("hidden")) {
+      form.removeAttribute("hidden");
+      form.classList.remove("is-revealing");
+      void form.offsetWidth;
+      form.classList.add("is-revealing");
+    }
+    if (focusFirst) {
+      const teamNameEl = document.getElementById("team-name");
+      if (teamNameEl) {
+        setTimeout(() => teamNameEl.focus({ preventScroll: true }), 180);
+      }
+    }
+  };
+
+  const closeRegistrationForm = () => {
+    if (!form) return;
+    form.setAttribute("hidden", "");
+    form.classList.remove("is-revealing");
+    if (registerLauncher) registerLauncher.removeAttribute("hidden");
+  };
+
+  if (openRegisterFormBtn) {
+    openRegisterFormBtn.addEventListener("click", () => {
+      openRegistrationForm(true);
+    });
+  }
+
+  if (closeRegisterFormBtn) {
+    closeRegisterFormBtn.addEventListener("click", () => {
+      closeRegistrationForm();
+    });
+  }
+
+  document.querySelectorAll('a[href="#register"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      openRegistrationForm(false);
+    });
+  });
+
   document.querySelectorAll(".track-card[data-track]").forEach((card) => {
     const selectTrackAndScroll = () => {
       const trackVal = card.getAttribute("data-track");
+      openRegistrationForm(false);
       if (trackSelect && trackVal) {
         trackSelect.value = trackVal;
         clearFieldError(trackSelect);

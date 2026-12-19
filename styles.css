@@ -1908,6 +1908,113 @@ input[data-valid="true"] {
   color: var(--text-muted);
 }
 
+/* Registration Launcher & Smooth Form Reveal */
+.register-launcher {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  border: 1px solid rgba(77, 163, 255, 0.28);
+  background: radial-gradient(circle at 12% 20%, rgba(77, 163, 255, 0.12), transparent 55%),
+    rgba(18, 24, 38, 0.65);
+}
+
+.register-launcher-content {
+  flex: 1 1 360px;
+}
+
+.register-launcher-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.register-launcher h3 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+}
+
+.register-launcher-sub {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  max-width: 56ch;
+}
+
+.register-launch-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  font-size: 1rem;
+  box-shadow: 0 0 28px rgba(77, 163, 255, 0.32);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.register-launch-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-120%);
+  animation: launchShimmer 3.2s infinite;
+}
+
+.register-launch-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 34px rgba(77, 163, 255, 0.48);
+}
+
+.register-launch-btn .launch-arrow {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+
+.register-launch-btn:hover .launch-arrow {
+  transform: translateX(4px);
+}
+
+@keyframes launchShimmer {
+  0%, 55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.form-collapse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.form-card.is-revealing {
+  animation: formReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes formReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .slide-guide-card {
   margin-bottom: 20px;
   padding: 18px 24px;

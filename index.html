@@ -489,7 +489,32 @@
           </p>
         </div>
 
-        <form id="registration-form" class="glass-card form-card" novalidate>
+        <div id="register-launcher" class="glass-card register-launcher">
+          <div class="register-launcher-content">
+            <div class="register-launcher-badges">
+              <span class="pill">3–4 Members</span>
+              <span class="pill">₹200 / Team</span>
+              <span class="pill">Instant Entry Pass</span>
+              <span class="pill">Closes 20 Feb 2027</span>
+            </div>
+            <h3>Ready to pitch your project?</h3>
+            <p class="register-launcher-sub">
+              Fill out your team details, verify ₹200 UPI payment, and unlock your digital Entry Pass in under 2 minutes.
+            </p>
+          </div>
+          <button type="button" id="open-register-form-btn" class="btn btn-primary register-launch-btn">
+            <span>Start Registration</span>
+            <span class="launch-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <form id="registration-form" class="glass-card form-card" novalidate hidden>
+          <div class="form-collapse-bar">
+            <span class="section-kicker">Team Registration Form</span>
+            <button type="button" id="close-register-form-btn" class="btn btn-secondary btn-sm">
+              Minimize
+            </button>
+          </div>
           <div class="form-grid">
             <div class="field">
               <label for="team-name">Team name</label>
