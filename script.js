@@ -1173,13 +1173,73 @@
   }
 
   if (slidesForm) {
+    const cdBox = document.getElementById("slides-countdown");
+    const cdLabel = document.getElementById("slides-countdown-label");
+    const cdHrs = document.getElementById("cd-hrs");
+    const cdMin = document.getElementById("cd-min");
+    const cdSec = document.getElementById("cd-sec");
+
+    const pad2 = (n) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
+
+    const updateSlidesCountdown = () => {
+      const now = Date.now();
+      let remainingMs = 0;
+      let mode = "open";
+
+      if (now < SLIDES_OPEN_MS) {
+        mode = "upcoming";
+        remainingMs = SLIDES_OPEN_MS - now;
+      } else if (now <= SLIDES_CLOSE_MS) {
+        mode = "open";
+        remainingMs = SLIDES_CLOSE_MS - now;
+      } else {
+        mode = "closed";
+        remainingMs = 0;
+      }
+
+      const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      if (cdHrs) cdHrs.textContent = pad2(hrs);
+      if (cdMin) cdMin.textContent = pad2(mins);
+      if (cdSec) cdSec.textContent = pad2(secs);
+
+      if (cdBox) {
+        cdBox.classList.toggle("is-open", mode === "open");
+        cdBox.classList.toggle("is-closed", mode === "closed");
+      }
+
+      if (cdLabel) {
+        if (mode === "upcoming") {
+          cdLabel.textContent = "PPT submission opens in (closes 24 Feb 2027)";
+        } else if (mode === "open") {
+          cdLabel.textContent = "PPT submission locks in";
+        } else {
+          cdLabel.textContent = "PPT submission closed (24 Feb 2027)";
+        }
+      }
+
+      if (slidesSubmitBtn && slidesSubmitBtn.textContent !== "Uploading...") {
+        if (mode === "upcoming") {
+          slidesSubmitBtn.disabled = true;
+          slidesSubmitBtn.textContent = "Opens 23 Feb 2027";
+        } else if (mode === "closed") {
+          slidesSubmitBtn.disabled = true;
+          slidesSubmitBtn.textContent = "Submission Closed";
+        } else if (slidesSubmitBtn.disabled) {
+          slidesSubmitBtn.disabled = false;
+          slidesSubmitBtn.textContent = "Upload slides";
+        }
+      }
+    };
+
+    updateSlidesCountdown();
+    setInterval(updateSlidesCountdown, 1000);
+
     const initialWindowErr = getSlidesWindowError();
     if (initialWindowErr) {
-      if (slidesSubmitBtn) {
-        slidesSubmitBtn.disabled = true;
-        slidesSubmitBtn.textContent =
-          Date.now() < SLIDES_OPEN_MS ? "Opens 23 Feb 2027" : "Submission Closed";
-      }
       setSlidesStatus(initialWindowErr, "");
     }
 
