@@ -1183,18 +1183,15 @@
 
     const updateSlidesCountdown = () => {
       const now = Date.now();
-      let remainingMs = 0;
+      const remainingMs = Math.max(0, SLIDES_CLOSE_MS - now);
       let mode = "open";
 
       if (now < SLIDES_OPEN_MS) {
         mode = "upcoming";
-        remainingMs = SLIDES_OPEN_MS - now;
       } else if (now <= SLIDES_CLOSE_MS) {
         mode = "open";
-        remainingMs = SLIDES_CLOSE_MS - now;
       } else {
         mode = "closed";
-        remainingMs = 0;
       }
 
       const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
@@ -1212,12 +1209,10 @@
       }
 
       if (cdLabel) {
-        if (mode === "upcoming") {
-          cdLabel.textContent = "PPT submission opens in (closes 24 Feb 2027)";
-        } else if (mode === "open") {
-          cdLabel.textContent = "PPT submission locks in";
-        } else {
+        if (mode === "closed") {
           cdLabel.textContent = "PPT submission closed (24 Feb 2027)";
+        } else {
+          cdLabel.textContent = "PPT submission closes in (24 Feb 2027)";
         }
       }
 
