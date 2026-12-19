@@ -1855,6 +1855,10 @@ input[data-valid="true"] {
   background: rgba(77, 163, 255, 0.06);
 }
 
+.slides-countdown[hidden] {
+  display: none;
+}
+
 .slides-countdown.is-open {
   border-color: rgba(74, 222, 128, 0.35);
   background: rgba(74, 222, 128, 0.07);

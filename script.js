@@ -1204,6 +1204,7 @@
       if (cdSec) cdSec.textContent = pad2(secs);
 
       if (cdBox) {
+        cdBox.hidden = mode === "upcoming";
         cdBox.classList.toggle("is-open", mode === "open");
         cdBox.classList.toggle("is-closed", mode === "closed");
       }
