@@ -920,11 +920,34 @@
 
   if (form) {
     const submitBtn = form.querySelector('button[type="submit"]');
+    const waGroupGate = document.getElementById("whatsapp-gate");
+    const waGroupConfirm = document.getElementById("wa-group-confirm");
+
+    if (waGroupConfirm && waGroupGate) {
+      waGroupConfirm.addEventListener("change", () => {
+        if (waGroupConfirm.checked) {
+          waGroupGate.classList.remove("is-invalid");
+          if (formStatus && formStatus.classList.contains("is-error")) {
+            setStatus("", "");
+          }
+        }
+      });
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = validateForm();
       if (!payload) return;
+
+      if (waGroupConfirm && !waGroupConfirm.checked) {
+        if (waGroupGate) waGroupGate.classList.add("is-invalid");
+        waGroupConfirm.focus();
+        setStatus(
+          "Please join the official WhatsApp group and check the confirmation box before submitting.",
+          "error"
+        );
+        return;
+      }
 
       if (!APPS_SCRIPT_URL) {
         setStatus(
