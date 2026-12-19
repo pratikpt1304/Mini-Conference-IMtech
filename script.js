@@ -392,10 +392,6 @@
         const heroObs = new IntersectionObserver(
           (entries) => {
             heroInView = entries[0].isIntersecting;
-            if (bgVideo && !prefersReducedMotion) {
-              if (heroInView) bgVideo.play().catch(() => {});
-              else bgVideo.pause();
-            }
             if (heroInView) startCubeLoop();
           },
           { threshold: 0.02 }
