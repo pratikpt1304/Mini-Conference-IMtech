@@ -1750,6 +1750,53 @@ input[data-valid="true"] {
   color: var(--text-muted);
 }
 
+#winners[hidden] {
+  display: none;
+}
+
+.winner-card {
+  display: grid;
+  gap: 8px;
+}
+
+.winner-rank {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.14);
+  color: #FACC15;
+}
+
+.winner-card.rank-2 .winner-rank {
+  border-color: rgba(203, 213, 225, 0.45);
+  background: rgba(203, 213, 225, 0.14);
+  color: #E2E8F0;
+}
+
+.winner-card.rank-3 .winner-rank {
+  border-color: rgba(251, 146, 60, 0.45);
+  background: rgba(251, 146, 60, 0.14);
+  color: #FB923C;
+}
+
+.winner-score {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.winner-meta {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
 .cert-actions[hidden] {
   display: none;
 }

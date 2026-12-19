@@ -40,22 +40,68 @@ function jsonResponse(obj) {
   );
 }
 
-// Health check + privacy-safe team count only — never expose Sheet rows publicly.
+// Health check + privacy-safe team count + Top 3 Overall Winners (only when published)
 function doGet() {
   let teamCount = 0;
+  let resultsPublished = false;
+  let winners = [];
+
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(SHEET_NAME);
     if (sheet && sheet.getLastRow() > 1) {
-      const colA = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
-      for (let i = 0; i < colA.length; i++) {
-        if (String(colA[i][0] || "").trim()) {
+      const colB = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
+      for (let i = 0; i < colB.length; i++) {
+        if (String(colB[i][0] || "").trim()) {
           teamCount++;
         }
       }
     }
+
+    resultsPublished =
+      PropertiesService.getScriptProperties().getProperty("RESULTS_PUBLISHED") === "true";
+
+    if (resultsPublished) {
+      const evalSheet = ss.getSheetByName("Judge Evaluation");
+      if (evalSheet && evalSheet.getLastRow() >= 3) {
+        const evalRows = evalSheet.getRange(3, 1, evalSheet.getLastRow() - 2, 11).getValues();
+        const scored = [];
+        for (let r = 0; r < evalRows.length; r++) {
+          const rawTotal = evalRows[r][10];
+          if (rawTotal !== "" && rawTotal !== null && !isNaN(Number(rawTotal))) {
+            scored.push({
+              teamNo: String(evalRows[r][0] || "").trim(),
+              track: String(evalRows[r][1] || "").trim(),
+              teamName: String(evalRows[r][2] || "").trim(),
+              projectTitle: String(evalRows[r][3] || "").trim(),
+              total: Number(rawTotal),
+            });
+          }
+        }
+        scored.sort((a, b) => b.total - a.total);
+        let rank = 0;
+        for (let i = 0; i < scored.length && i < 3; i++) {
+          rank = i > 0 && scored[i].total === scored[i - 1].total ? rank : i + 1;
+          winners.push({
+            rank: rank,
+            teamNo: scored[i].teamNo,
+            teamName: scored[i].teamName,
+            track: scored[i].track,
+            projectTitle: scored[i].projectTitle,
+            total: scored[i].total,
+          });
+        }
+      }
+    }
   } catch (err) {}
-  return jsonResponse({ ok: true, status: "active", teamCount: teamCount });
+
+  return jsonResponse({
+    ok: true,
+    status: "active",
+    teamCount: teamCount,
+    resultsPublished: resultsPublished,
+    winners: winners,
+  });
 }
 
 function getOrCreateSheet() {

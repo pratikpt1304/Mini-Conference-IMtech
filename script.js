@@ -1666,6 +1666,9 @@
   // -------------------------------------------------------
   const liveTeamsPill = document.getElementById("live-teams-pill");
   const liveTeamsCountEl = document.getElementById("live-teams-count");
+  const winnersSection = document.getElementById("winners");
+  const winnersGrid = document.getElementById("winners-grid");
+
   if (APPS_SCRIPT_URL && liveTeamsPill && liveTeamsCountEl) {
     fetch(APPS_SCRIPT_URL)
       .then((r) => r.json())
@@ -1673,6 +1676,43 @@
         if (data && data.ok && typeof data.teamCount === "number") {
           liveTeamsCountEl.textContent = String(data.teamCount);
           liveTeamsPill.removeAttribute("hidden");
+        }
+        if (
+          winnersSection &&
+          winnersGrid &&
+          data &&
+          data.resultsPublished &&
+          Array.isArray(data.winners) &&
+          data.winners.length > 0
+        ) {
+          winnersGrid.innerHTML = "";
+          const labels = { 1: "Rank #1 · 1st Place", 2: "Rank #2 · 2nd Place", 3: "Rank #3 · 3rd Place" };
+          data.winners.forEach((w) => {
+            const card = document.createElement("article");
+            card.className = `glass-card winner-card rank-${w.rank}`;
+
+            const badge = document.createElement("span");
+            badge.className = "winner-rank";
+            badge.textContent = labels[w.rank] || `Rank #${w.rank}`;
+
+            const title = document.createElement("h3");
+            title.textContent = w.teamName;
+
+            const score = document.createElement("div");
+            score.className = "winner-score";
+            score.textContent = `${w.total} / 100`;
+
+            const meta = document.createElement("p");
+            meta.className = "winner-meta";
+            meta.textContent = `${w.teamNo ? w.teamNo + " · " : ""}${w.track} · ${w.projectTitle}`;
+
+            card.appendChild(badge);
+            card.appendChild(title);
+            card.appendChild(score);
+            card.appendChild(meta);
+            winnersGrid.appendChild(card);
+          });
+          winnersSection.removeAttribute("hidden");
         }
       })
       .catch(() => {});
