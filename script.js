@@ -276,7 +276,7 @@
     ctx.fillStyle = "rgba(242, 240, 235, 0.65)";
     ctx.font = `500 15px ${fontStack}`;
     ctx.fillText(`Saved: ${data.timestamp}`, 82, footerY);
-    ctx.fillText("Show this pass at hall check-in on event day", width - 388, footerY);
+    ctx.fillText("Payment: Pending (verifies in 24 hrs) · Keep for check-in", width - 460, footerY);
 
     const safeTeam = data.teamName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
     const safeNo = teamNo.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
@@ -789,6 +789,23 @@
       fail(abstractInput, `Abstract must be 150 words or fewer (currently ${words}).`);
     }
 
+    const utrEl = document.getElementById("utr-number");
+    const paymentFileEl = document.getElementById("payment-proof");
+    const utrVal = utrEl ? utrEl.value.trim().toUpperCase().replace(/\s+/g, "") : "";
+    if (utrEl) utrEl.value = utrVal;
+    if (utrEl && !/^[A-Z0-9]{10,16}$/.test(utrVal)) {
+      fail(utrEl, "Enter a valid 12-digit UTR / Transaction ID.");
+    }
+
+    const paymentFile = paymentFileEl && paymentFileEl.files ? paymentFileEl.files[0] : null;
+    if (!paymentFile) {
+      fail(paymentFileEl, "Please upload your payment screenshot.");
+    } else if (!/\.(jpg|jpeg|png|webp|pdf)$/i.test(paymentFile.name)) {
+      fail(paymentFileEl, "Only .jpg, .png, .webp, or .pdf files are allowed.");
+    } else if (paymentFile.size > 10 * 1024 * 1024) {
+      fail(paymentFileEl, "Payment screenshot must be 10 MB or smaller.");
+    }
+
     if (firstInvalid) {
       firstInvalid.focus();
       setStatus("Please fix the highlighted fields before submitting.", "error");
@@ -805,7 +822,73 @@
       track: trackEl.value,
       projectTitle: projectTitleEl.value.trim(),
       abstract: abstractInput.value.trim(),
+      utrNumber: utrVal,
+      paymentFile,
     };
+  }
+
+  // UPI ID copy, deep link, & payment screenshot preview
+  const upiIdTextEl = document.getElementById("upi-id-text");
+  const feeAmountEl = document.getElementById("fee-amount");
+  const copyUpiBtn = document.getElementById("copy-upi-btn");
+  const upiPayLink = document.getElementById("upi-pay-link");
+  const paymentProofInput = document.getElementById("payment-proof");
+  const paymentPill = document.getElementById("payment-pill");
+  const paymentExtEl = document.getElementById("payment-ext");
+  const paymentFilenameEl = document.getElementById("payment-filename");
+  const paymentSubEl = document.getElementById("payment-sub");
+
+  if (upiIdTextEl && upiPayLink) {
+    const rawUpi = upiIdTextEl.textContent.trim();
+    const rawFee = feeAmountEl ? feeAmountEl.textContent.replace(/[^\d.]/g, "") : "";
+    if (rawUpi && !rawUpi.includes("[UPI_ID]")) {
+      const amtPart = rawFee ? `&am=${encodeURIComponent(rawFee)}` : "";
+      upiPayLink.setAttribute(
+        "href",
+        `upi://pay?pa=${encodeURIComponent(rawUpi)}&pn=${encodeURIComponent("IMTech Mini Conference")}${amtPart}&cu=INR`
+      );
+    } else {
+      upiPayLink.setAttribute("hidden", "");
+    }
+  }
+
+  if (copyUpiBtn && upiIdTextEl) {
+    copyUpiBtn.addEventListener("click", async () => {
+      const rawUpi = upiIdTextEl.textContent.trim();
+      if (!rawUpi || rawUpi.includes("[UPI_ID]")) {
+        showToast("UPI ID will be added by organisers soon.", "error");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(rawUpi);
+        flashButtonDone(copyUpiBtn, "✓ Copied!", "Copy UPI ID");
+        showToast(`Copied UPI ID: ${rawUpi}`, "success");
+      } catch (_) {}
+    });
+  }
+
+  function resetPaymentPill() {
+    if (!paymentPill) return;
+    paymentPill.classList.remove("has-file", "is-done");
+    if (paymentExtEl) paymentExtEl.textContent = "IMG";
+    if (paymentFilenameEl) paymentFilenameEl.textContent = "Upload payment screenshot";
+    if (paymentSubEl) paymentSubEl.textContent = "Up to 10 MB · Tap to browse";
+  }
+
+  if (paymentProofInput && paymentPill) {
+    paymentProofInput.addEventListener("change", () => {
+      const f = paymentProofInput.files && paymentProofInput.files[0];
+      if (!f) {
+        resetPaymentPill();
+        return;
+      }
+      const match = f.name.match(/\.([a-z0-9]+)$/i);
+      const ext = match ? match[1].toUpperCase() : "IMG";
+      paymentPill.classList.add("has-file");
+      if (paymentExtEl) paymentExtEl.textContent = ext;
+      if (paymentFilenameEl) paymentFilenameEl.textContent = f.name;
+      if (paymentSubEl) paymentSubEl.textContent = `${(f.size / 1024).toFixed(0)} KB · Ready to submit`;
+    });
   }
 
   if (form) {
@@ -832,10 +915,38 @@
       showLoader("Saving team registration...");
 
       try {
+        const paymentFile = payload.paymentFile;
+        const paymentBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const raw = String(reader.result || "");
+            const idx = raw.indexOf(",");
+            resolve(idx >= 0 ? raw.slice(idx + 1) : raw);
+          };
+          reader.onerror = () => reject(new Error("Could not read payment screenshot."));
+          reader.readAsDataURL(paymentFile);
+        });
+
+        const sendBody = {
+          teamName: payload.teamName,
+          className: payload.className,
+          leaderName: payload.leaderName,
+          phone: payload.phone,
+          email: payload.email,
+          members: payload.members,
+          track: payload.track,
+          projectTitle: payload.projectTitle,
+          abstract: payload.abstract,
+          utrNumber: payload.utrNumber,
+          paymentFileName: paymentFile.name,
+          paymentMimeType: paymentFile.type || "image/jpeg",
+          paymentBase64,
+        };
+
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(sendBody),
         });
 
         const result = await res.json();
@@ -851,7 +962,7 @@
         // Show success only after the Sheet save succeeds
         const teamNoLabel = result.teamNo ? `${result.teamNo} · ` : "";
         setStatus(
-          `Registration saved: ${teamNoLabel}"${result.teamName}" (${result.memberCount} members · ${result.track}).`,
+          `Registration saved: ${teamNoLabel}"${result.teamName}". Your payment is pending and will be verified within 24 hours.`,
           "success"
         );
         if (liveTeamsCountEl && liveTeamsPill) {
@@ -859,7 +970,7 @@
           liveTeamsCountEl.textContent = String(cur + 1);
           liveTeamsPill.removeAttribute("hidden");
         }
-        showToast(`"${result.teamName}" registered!`, "success");
+        showToast(`"${result.teamName}" registered! Payment verifies in 24 hrs.`, "success");
         if (submitBtn) {
           flashButtonDone(submitBtn, "✓ Registered!", "Submit registration");
         }
@@ -883,6 +994,7 @@
             `Team: ${result.teamName} (${payload.className})`,
             `Track: ${result.track}`,
             `Project: ${payload.projectTitle}`,
+            `Payment: Pending Verification (will be verified within 24 hrs)`,
             `Saved: ${savedTime}`,
             "Members:",
             memberLines,
@@ -890,6 +1002,7 @@
           receiptCard.removeAttribute("hidden");
         }
         form.reset();
+        resetPaymentPill();
         form.querySelectorAll('input[data-valid="true"]').forEach((el) => el.removeAttribute("data-valid"));
         member1ManuallyEdited = false;
         if (wordCountEl) {
@@ -1547,8 +1660,12 @@
           return;
         }
         const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
+        const payLabel =
+          result.paymentStatus === "Pending Verification"
+            ? "Pending (verifies in 24 hrs)"
+            : result.paymentStatus || "Pending (verifies in 24 hrs)";
         setCheckResult(
-          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
+          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Payment: ${payLabel} · Slides: ${result.slideStatus}`,
           "success"
         );
 
@@ -1726,8 +1843,12 @@
       .then((result) => {
         if (!result || result.ok !== true) return;
         const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
+        const payLabel =
+          result.paymentStatus === "Pending Verification"
+            ? "Pending (verifies in 24 hrs)"
+            : result.paymentStatus || "Pending (verifies in 24 hrs)";
         setCheckResult(
-          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
+          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Payment: ${payLabel} · Slides: ${result.slideStatus}`,
           "success"
         );
         if (resultBoxEl && result.resultsPublished && result.result) {

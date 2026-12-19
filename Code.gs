@@ -10,7 +10,9 @@
 
 const SHEET_NAME = "Registrations";
 const SLIDES_FOLDER_NAME = "IMTech Mini Conference Slides";
+const PAYMENT_FOLDER_NAME = "IMTech Payment Proofs";
 const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
+const UTR_REGEX = /^[A-Z0-9]{10,16}$/;
 
 const HEADERS = [
   "Team No.",
@@ -26,13 +28,17 @@ const HEADERS = [
   "Timestamp",
   "Slides Link",
   "Slide Status",
+  "UTR No.",
+  "Payment Proof",
+  "Payment Status",
 ];
 
 // Generous column widths (px) so nothing looks squished
-const COL_WIDTHS = [110, 180, 120, 220, 150, 130, 230, 140, 220, 340, 190, 260, 140];
+const COL_WIDTHS = [110, 180, 120, 220, 150, 130, 230, 140, 220, 340, 190, 260, 140, 160, 250, 160];
 
-// Zero-indexed column for PRN in HEADERS (Column E)
+// Zero-indexed columns in HEADERS
 const PRN_COL_INDEX = 4;
+const UTR_COL_INDEX = 13;
 
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
@@ -261,6 +267,7 @@ function handleStatusCheck(data) {
   const projectTitle = String(rows[topIdx][8] || "").trim();
   const slidesLink = String(rows[topIdx][11] || "").trim();
   const slideStatus = String(rows[topIdx][12] || "").trim() || (slidesLink ? "Pending Review" : "Not Uploaded");
+  const paymentStatus = String(rows[topIdx][15] || "").trim() || "Pending Verification";
 
   const resultsPublished =
     PropertiesService.getScriptProperties().getProperty("RESULTS_PUBLISHED") === "true";
@@ -345,6 +352,7 @@ function handleStatusCheck(data) {
     track: track,
     projectTitle: projectTitle,
     slideStatus: slideStatus,
+    paymentStatus: paymentStatus,
     resultsPublished: resultsPublished,
     result: resultInfo,
   });
@@ -449,6 +457,50 @@ function doPost(e) {
     const nextNum = maxTeamNum + 1;
     const teamNo = "TEAM #" + (nextNum < 10 ? "0" + nextNum : String(nextNum));
 
+    const utrNumber = String(data.utrNumber || "").trim().toUpperCase().replace(/\s+/g, "");
+    const paymentBase64 = String(data.paymentBase64 || "");
+    const paymentFileName = String(data.paymentFileName || "payment.jpg").trim();
+    const paymentMimeType = String(data.paymentMimeType || "image/jpeg");
+
+    if (!UTR_REGEX.test(utrNumber)) {
+      return jsonResponse({
+        ok: false,
+        error: "Please enter a valid 12-digit UTR / Transaction ID.",
+      });
+    }
+    if (!paymentBase64) {
+      return jsonResponse({
+        ok: false,
+        error: "Please upload your payment screenshot.",
+      });
+    }
+
+    // Reject duplicate UTR numbers so one receipt cannot be reused by two teams
+    if (lastRow > 1) {
+      const existingUtrs = sheet
+        .getRange(2, UTR_COL_INDEX + 1, lastRow - 1, 1)
+        .getValues();
+      for (let r = 0; r < existingUtrs.length; r++) {
+        if (String(existingUtrs[r][0] || "").trim().toUpperCase() === utrNumber) {
+          return jsonResponse({
+            ok: false,
+            error: "UTR " + utrNumber + " has already been used by another team.",
+          });
+        }
+      }
+    }
+
+    // Save payment screenshot to private Drive folder
+    const payFolders = DriveApp.getFoldersByName(PAYMENT_FOLDER_NAME);
+    const payFolder = payFolders.hasNext() ? payFolders.next() : DriveApp.createFolder(PAYMENT_FOLDER_NAME);
+    const payExtMatch = paymentFileName.match(/\.(jpg|jpeg|png|webp|pdf)$/i);
+    const payExt = payExtMatch ? payExtMatch[0].toLowerCase() : ".jpg";
+    const safePayName = (teamNo + " - " + String(data.teamName || "Team").trim() + " - " + utrNumber + payExt)
+      .replace(/[\\/:*?"<>|]/g, "-");
+    const payBlob = Utilities.newBlob(Utilities.base64Decode(paymentBase64), paymentMimeType, safePayName);
+    const payFile = payFolder.createFile(payBlob);
+    const payUrl = payFile.getUrl();
+
     const timestamp = Utilities.formatDate(
       new Date(),
       "Asia/Kolkata",
@@ -477,59 +529,35 @@ function doPost(e) {
         timestamp,
         "",
         "",
+        utrNumber,
+        payUrl,
+        "Pending Verification",
       ],
       [
-        "",
-        "",
-        "",
+        "", "", "",
         "2. " + normalizedMembers[1].name,
         normalizedMembers[1].prn,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
+        "", "", "", "", "", "", "", "", "", "", "",
       ],
       [
-        "",
-        "",
-        "",
+        "", "", "",
         "3. " + normalizedMembers[2].name,
         normalizedMembers[2].prn,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
+        "", "", "", "", "", "", "", "", "", "", "",
       ],
     ];
 
     if (normalizedMembers[3]) {
       rows.push([
-        "",
-        "",
-        "",
+        "", "", "",
         "4. " + normalizedMembers[3].name,
         normalizedMembers[3].prn,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
+        "", "", "", "", "", "", "", "", "", "", "",
       ]);
     }
 
     // Blank separator row between teams
-    rows.push(["", "", "", "", "", "", "", "", "", "", "", "", ""]);
+    rows.push(["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]);
 
     const startRow = sheet.getLastRow() + 1;
     const blockRange = sheet.getRange(startRow, 1, rows.length, HEADERS.length);

@@ -634,6 +634,63 @@
             </div>
           </div>
 
+          <fieldset class="members-fieldset payment-fieldset">
+            <legend>Registration Fee &amp; UPI Payment</legend>
+            <div class="payment-banner">
+              <div>
+                <p class="payment-fee">Team Fee: <strong id="fee-amount">[FEE]</strong></p>
+                <p class="payment-upi">UPI ID: <strong id="upi-id-text">[UPI_ID]</strong></p>
+              </div>
+              <div class="payment-actions">
+                <button type="button" id="copy-upi-btn" class="btn btn-secondary btn-sm">
+                  Copy UPI ID
+                </button>
+                <a id="upi-pay-link" class="btn btn-secondary btn-sm" href="#register">
+                  Pay via UPI App
+                </a>
+              </div>
+            </div>
+            <p class="field-hint">
+              Pay once per team, then enter your 12-digit UTR / Transaction ID and upload the payment screenshot. Your payment will be verified within 24 hours.
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="utr-number">12-digit UTR / Transaction ID</label>
+                <input
+                  id="utr-number"
+                  name="utrNumber"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="e.g. 435112345678"
+                  maxlength="16"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="payment-proof">Payment screenshot (.jpg, .png, .pdf)</label>
+                <div id="payment-pill" class="upload-pill">
+                  <input
+                    id="payment-proof"
+                    name="paymentProof"
+                    type="file"
+                    class="upload-input"
+                    accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"
+                    required
+                  />
+                  <div class="upload-badge" aria-hidden="true">
+                    <span id="payment-ext" class="upload-ext">IMG</span>
+                  </div>
+                  <div class="upload-meta">
+                    <span id="payment-filename" class="upload-filename">Upload payment screenshot</span>
+                    <span id="payment-sub" class="upload-sub">Up to 10 MB · Tap to browse</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
           <div class="form-footer">
             <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
             <button type="submit" class="btn btn-primary btn-submit">

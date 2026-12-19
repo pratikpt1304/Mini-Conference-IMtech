@@ -1429,6 +1429,40 @@ textarea {
   min-height: 128px;
 }
 
+.payment-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--divider);
+  background: var(--input-bg);
+}
+
+.payment-fee,
+.payment-upi {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.payment-upi {
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.payment-upi strong {
+  color: var(--accent);
+}
+
+.payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .members-fieldset {
   margin: 0;
   padding: 20px;
