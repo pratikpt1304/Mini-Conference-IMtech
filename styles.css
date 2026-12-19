@@ -1812,6 +1812,73 @@ input[data-valid="true"] {
   color: var(--text);
 }
 
+/* Event Management Team */
+.team-card {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.team-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 2px solid rgba(77, 163, 255, 0.55);
+  background: radial-gradient(circle at 30% 30%, rgba(77, 163, 255, 0.25), rgba(255, 255, 255, 0.05));
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  box-shadow: 0 8px 24px rgba(77, 163, 255, 0.2);
+}
+
+.team-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.team-initials {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.team-card h3 {
+  margin: 0;
+  font-size: 1.18rem;
+}
+
+.team-role {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.team-phone {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  margin-top: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.team-phone:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
