@@ -1,7 +1,7 @@
 (function () {
   // Paste your deployed Google Apps Script Web App URL here (Step 3)
   const APPS_SCRIPT_URL =
-    "https://script.google.com/macros/s/AKfycbydMSRNvE-m-5pQzwGAYewhr8r1M3QPsHddEg-yXm29XkRVJsGzU8bbxp-LVk0nTkD9/exec";
+    "https://script.google.com/macros/s/AKfycbzVa3K1OqWEtjcoc5-kbUVqHfY7Bgvjum0_w1wz5d8YV8fAyshLayIclh2Jebb4Slq6/exec";
 
   const root = document.documentElement;
   root.setAttribute("data-theme", "dark");
