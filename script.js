@@ -1662,73 +1662,177 @@
   }
 
   // -------------------------------------------------------
-  // Live Registered Teams Counter (privacy-safe count only)
+  // Real-time Sheet sync (team count, Top 3 Winners, & checked PRN status)
   // -------------------------------------------------------
   const liveTeamsPill = document.getElementById("live-teams-pill");
   const liveTeamsCountEl = document.getElementById("live-teams-count");
   const winnersSection = document.getElementById("winners");
   const winnersGrid = document.getElementById("winners-grid");
+  let lastWinnersJson = "";
+  let lastPublishedState = null;
 
-  if (APPS_SCRIPT_URL && liveTeamsPill && liveTeamsCountEl) {
-    fetch(APPS_SCRIPT_URL)
+  function renderWinners(winners) {
+    if (!winnersSection || !winnersGrid) return;
+    winnersGrid.innerHTML = "";
+    const labels = { 1: "Rank #1 · 1st Place", 2: "Rank #2 · 2nd Place", 3: "Rank #3 · 3rd Place" };
+    winners.forEach((w) => {
+      const card = document.createElement("article");
+      card.className = `glass-card winner-card rank-${w.rank}`;
+
+      const badge = document.createElement("span");
+      badge.className = "winner-rank";
+      badge.textContent = labels[w.rank] || `Rank #${w.rank}`;
+
+      const title = document.createElement("h3");
+      title.textContent = w.teamName;
+
+      const score = document.createElement("div");
+      score.className = "winner-score";
+      score.textContent = `${w.total} / 100`;
+
+      const meta = document.createElement("p");
+      meta.className = "winner-meta";
+      meta.textContent = `${w.teamNo ? w.teamNo + " · " : ""}${w.track} · ${w.projectTitle}`;
+
+      card.appendChild(badge);
+      card.appendChild(title);
+      card.appendChild(score);
+      card.appendChild(meta);
+
+      if (Array.isArray(w.members) && w.members.length > 0) {
+        const ul = document.createElement("ul");
+        ul.className = "winner-members";
+        w.members.forEach((name) => {
+          const li = document.createElement("li");
+          li.textContent = name;
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      }
+
+      winnersGrid.appendChild(card);
+    });
+    winnersSection.removeAttribute("hidden");
+  }
+
+  function refreshCheckedPrnSilently(prn) {
+    if (!APPS_SCRIPT_URL || !PRN_REGEX.test(prn)) return;
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "checkStatus", prn }),
+    })
       .then((r) => r.json())
-      .then((data) => {
-        if (data && data.ok && typeof data.teamCount === "number") {
-          liveTeamsCountEl.textContent = String(data.teamCount);
-          liveTeamsPill.removeAttribute("hidden");
-        }
-        if (
-          winnersSection &&
-          winnersGrid &&
-          data &&
-          data.resultsPublished &&
-          Array.isArray(data.winners) &&
-          data.winners.length > 0
-        ) {
-          winnersGrid.innerHTML = "";
-          const labels = { 1: "Rank #1 · 1st Place", 2: "Rank #2 · 2nd Place", 3: "Rank #3 · 3rd Place" };
-          data.winners.forEach((w) => {
-            const card = document.createElement("article");
-            card.className = `glass-card winner-card rank-${w.rank}`;
-
-            const badge = document.createElement("span");
-            badge.className = "winner-rank";
-            badge.textContent = labels[w.rank] || `Rank #${w.rank}`;
-
-            const title = document.createElement("h3");
-            title.textContent = w.teamName;
-
-            const score = document.createElement("div");
-            score.className = "winner-score";
-            score.textContent = `${w.total} / 100`;
-
-            const meta = document.createElement("p");
-            meta.className = "winner-meta";
-            meta.textContent = `${w.teamNo ? w.teamNo + " · " : ""}${w.track} · ${w.projectTitle}`;
-
-            card.appendChild(badge);
-            card.appendChild(title);
-            card.appendChild(score);
-            card.appendChild(meta);
-
-            if (Array.isArray(w.members) && w.members.length > 0) {
-              const ul = document.createElement("ul");
-              ul.className = "winner-members";
-              w.members.forEach((name) => {
-                const li = document.createElement("li");
-                li.textContent = name;
-                ul.appendChild(li);
-              });
-              card.appendChild(ul);
-            }
-
-            winnersGrid.appendChild(card);
+      .then((result) => {
+        if (!result || result.ok !== true) return;
+        const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
+        setCheckResult(
+          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
+          "success"
+        );
+        if (resultBoxEl && result.resultsPublished && result.result) {
+          const r = result.result;
+          resultBoxEl.innerHTML = "";
+          const metrics = document.createElement("div");
+          metrics.className = "result-metrics";
+          [
+            { label: "Score: ", val: `${r.total} / 100` },
+            { label: "Overall Rank: ", val: `#${r.overallRank} of ${r.totalEvaluated}` },
+            { label: `Track Rank (${result.track}): `, val: `#${r.trackRank} of ${r.trackTotal}` },
+          ].forEach((p) => {
+            const span = document.createElement("span");
+            span.className = "result-pill";
+            span.appendChild(document.createTextNode(p.label));
+            const strong = document.createElement("strong");
+            strong.textContent = p.val;
+            span.appendChild(strong);
+            metrics.appendChild(span);
           });
-          winnersSection.removeAttribute("hidden");
+          const breakdown = document.createElement("p");
+          breakdown.className = "result-breakdown";
+          breakdown.textContent =
+            `Breakdown — Innovation: ${r.innovation}/25 · Technical: ${r.technical}/25 · ` +
+            `Usefulness: ${r.usefulness}/20 · Presentation: ${r.presentation}/20 · Q&A: ${r.qa}/10`;
+          resultBoxEl.appendChild(metrics);
+          resultBoxEl.appendChild(breakdown);
+          resultBoxEl.removeAttribute("hidden");
+        } else if (resultBoxEl) {
+          resultBoxEl.setAttribute("hidden", "");
+          resultBoxEl.innerHTML = "";
+        }
+        if (certActionsEl && result.resultsPublished) {
+          activeCertData = {
+            studentName: result.studentName || "FY I.M.Tech Student",
+            studentPrn: result.studentPrn || prn,
+            teamNo: result.teamNo || "",
+            teamName: result.teamName || "",
+            track: result.track || "",
+            projectTitle: result.projectTitle || "",
+            result: result.result || null,
+          };
+          certActionsEl.removeAttribute("hidden");
+          syncCertCooldownUI();
+        } else if (certActionsEl) {
+          certActionsEl.setAttribute("hidden", "");
         }
       })
       .catch(() => {});
   }
+
+  let liveSyncInFlight = false;
+  function syncLiveSheetState() {
+    if (!APPS_SCRIPT_URL || document.hidden || liveSyncInFlight) return;
+    liveSyncInFlight = true;
+    fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data || !data.ok) return;
+        if (liveTeamsPill && liveTeamsCountEl && typeof data.teamCount === "number") {
+          liveTeamsCountEl.textContent = String(data.teamCount);
+          liveTeamsPill.removeAttribute("hidden");
+        }
+
+        const shouldShowWinners =
+          Boolean(data.resultsPublished) &&
+          Array.isArray(data.winners) &&
+          data.winners.length > 0;
+
+        if (shouldShowWinners) {
+          const nextJson = JSON.stringify(data.winners);
+          if (nextJson !== lastWinnersJson || (winnersSection && winnersSection.hasAttribute("hidden"))) {
+            lastWinnersJson = nextJson;
+            renderWinners(data.winners);
+          }
+        } else if (winnersSection && !winnersSection.hasAttribute("hidden")) {
+          lastWinnersJson = "";
+          winnersSection.setAttribute("hidden", "");
+        }
+
+        const checkedPrn = statusPrnInput ? normalizePrn(statusPrnInput.value) : "";
+        const hasCheckedResult =
+          checkStatusResult && checkStatusResult.classList.contains("is-success");
+        if (
+          hasCheckedResult &&
+          checkedPrn &&
+          lastPublishedState !== null &&
+          lastPublishedState !== Boolean(data.resultsPublished)
+        ) {
+          refreshCheckedPrnSilently(checkedPrn);
+        }
+        lastPublishedState = Boolean(data.resultsPublished);
+      })
+      .catch(() => {})
+      .finally(() => {
+        liveSyncInFlight = false;
+      });
+  }
+
+  syncLiveSheetState();
+  setInterval(syncLiveSheetState, 15000);
+  window.addEventListener("focus", syncLiveSheetState);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncLiveSheetState();
+  });
 
   // Register PWA Service Worker
   if ("serviceWorker" in navigator) {
