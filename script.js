@@ -823,22 +823,26 @@
     };
   }
 
-  // UPI ID copy, deep link, & payment screenshot preview
+  // UPI ID switcher (Primary & Backup), copy, deep link, & payment screenshot preview
   const upiIdTextEl = document.getElementById("upi-id-text");
   const feeAmountEl = document.getElementById("fee-amount");
   const copyUpiBtn = document.getElementById("copy-upi-btn");
   const upiPayLink = document.getElementById("upi-pay-link");
+  const upiQrImg = document.getElementById("upi-qr-img");
+  const upiTabs = document.querySelectorAll(".upi-tab");
   const paymentProofInput = document.getElementById("payment-proof");
   const paymentPill = document.getElementById("payment-pill");
   const paymentExtEl = document.getElementById("payment-ext");
   const paymentFilenameEl = document.getElementById("payment-filename");
   const paymentSubEl = document.getElementById("payment-sub");
 
-  if (upiIdTextEl && upiPayLink) {
+  function syncUpiPayLink() {
+    if (!upiIdTextEl || !upiPayLink) return;
     const rawUpi = upiIdTextEl.textContent.trim();
     const rawFee = feeAmountEl ? feeAmountEl.textContent.replace(/[^\d.]/g, "") : "";
-    if (rawUpi && !rawUpi.includes("[UPI_ID]")) {
+    if (rawUpi && !rawUpi.includes("[UPI_ID")) {
       const amtPart = rawFee ? `&am=${encodeURIComponent(rawFee)}` : "";
+      upiPayLink.removeAttribute("hidden");
       upiPayLink.setAttribute(
         "href",
         `upi://pay?pa=${encodeURIComponent(rawUpi)}&pn=${encodeURIComponent("IMTech Mini Conference")}${amtPart}&cu=INR`
@@ -848,10 +852,33 @@
     }
   }
 
+  syncUpiPayLink();
+
+  upiTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      upiTabs.forEach((t) => {
+        t.classList.remove("is-active");
+        t.setAttribute("aria-selected", "false");
+      });
+      tab.classList.add("is-active");
+      tab.setAttribute("aria-selected", "true");
+
+      const nextUpi = tab.getAttribute("data-upi") || "[UPI_ID]";
+      const nextQr = tab.getAttribute("data-qr") || "upi-qr.png";
+      if (upiIdTextEl) upiIdTextEl.textContent = nextUpi;
+      if (upiQrImg) {
+        upiQrImg.hidden = false;
+        if (upiQrImg.nextElementSibling) upiQrImg.nextElementSibling.hidden = true;
+        upiQrImg.src = nextQr;
+      }
+      syncUpiPayLink();
+    });
+  });
+
   if (copyUpiBtn && upiIdTextEl) {
     copyUpiBtn.addEventListener("click", async () => {
       const rawUpi = upiIdTextEl.textContent.trim();
-      if (!rawUpi || rawUpi.includes("[UPI_ID]")) {
+      if (!rawUpi || rawUpi.includes("[UPI_ID")) {
         showToast("UPI ID will be added by organisers soon.", "error");
         return;
       }

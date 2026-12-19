@@ -639,6 +639,26 @@
             <div class="payment-banner">
               <div class="payment-info">
                 <p class="payment-fee">Team Fee: <strong id="fee-amount">[FEE]</strong></p>
+                <div class="upi-switch" role="tablist" aria-label="Choose UPI account">
+                  <button
+                    type="button"
+                    class="upi-tab is-active"
+                    data-upi="[UPI_ID]"
+                    data-qr="upi-qr.png"
+                    aria-selected="true"
+                  >
+                    Primary UPI
+                  </button>
+                  <button
+                    type="button"
+                    class="upi-tab"
+                    data-upi="[UPI_ID_2]"
+                    data-qr="upi-qr-2.png"
+                    aria-selected="false"
+                  >
+                    Backup UPI
+                  </button>
+                </div>
                 <p class="payment-upi">UPI ID: <strong id="upi-id-text">[UPI_ID]</strong></p>
                 <div class="payment-actions">
                   <button type="button" id="copy-upi-btn" class="btn btn-secondary btn-sm">
