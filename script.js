@@ -2142,10 +2142,13 @@
     if (!document.hidden) syncLiveSheetState();
   });
 
-  // Register PWA Service Worker
+  // Register PWA Service Worker (always check for fresh sw.js)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
     });
   }
 })();
