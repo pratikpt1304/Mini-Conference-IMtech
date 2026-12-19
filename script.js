@@ -1386,6 +1386,18 @@
     }
   }
 
+  const WHATSAPP_GROUP_URL = "[WHATSAPP_GROUP_URL]";
+  document.querySelectorAll(".js-whatsapp-group").forEach((link) => {
+    if (WHATSAPP_GROUP_URL.startsWith("http")) {
+      link.setAttribute("href", WHATSAPP_GROUP_URL);
+    } else {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        showToast("Official WhatsApp Group link will be added shortly.");
+      });
+    }
+  });
+
   // -------------------------------------------------------
   // 5. Smart PWA Install App button
   // -------------------------------------------------------

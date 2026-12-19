@@ -1,4 +1,4 @@
-const CACHE_NAME = "imtech-mc-v62";
+const CACHE_NAME = "imtech-mc-v63";
 const ASSETS = [
   "/",
   "/index.html",
