@@ -1754,6 +1754,10 @@ input[data-valid="true"] {
   display: none;
 }
 
+.winners-block {
+  margin: 44px 0;
+}
+
 .winner-card {
   display: grid;
   gap: 8px;
