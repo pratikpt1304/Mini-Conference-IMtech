@@ -1750,6 +1750,17 @@ input[data-valid="true"] {
   color: var(--text-muted);
 }
 
+.cert-actions[hidden] {
+  display: none;
+}
+
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .contact-copy {
   margin: 0;
   color: var(--text-muted);

@@ -140,6 +140,8 @@ function handleSlideUpload(data) {
     topIdx--;
   }
 
+  const rawMember = String(rows[matchedIdx][3] || "").trim();
+  const studentName = rawMember.replace(/^\d+\.\s*/, "").replace(/\s*\(Leader\)$/i, "").trim();
   const teamNo = String(rows[topIdx][0] || "").trim();
   const teamName = String(rows[topIdx][1] || "Team").trim();
   const track = String(rows[topIdx][7] || "Track").trim().replace("/", "-");
@@ -194,6 +196,8 @@ function handleStatusCheck(data) {
     topIdx--;
   }
 
+  const rawMember = String(rows[matchedIdx][3] || "").trim();
+  const studentName = rawMember.replace(/^\d+\.\s*/, "").replace(/\s*\(Leader\)$/i, "").trim();
   const teamNo = String(rows[topIdx][0] || "").trim();
   const teamName = String(rows[topIdx][1] || "").trim();
   const track = String(rows[topIdx][7] || "").trim();
@@ -277,6 +281,8 @@ function handleStatusCheck(data) {
 
   return jsonResponse({
     ok: true,
+    studentName: studentName,
+    studentPrn: prn,
     teamNo: teamNo,
     teamName: teamName,
     track: track,

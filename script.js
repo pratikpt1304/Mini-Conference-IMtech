@@ -1281,6 +1281,205 @@
   const checkStatusBtn = document.getElementById("check-status-btn");
   const checkStatusResult = document.getElementById("check-status-result");
   const resultBoxEl = document.getElementById("result-box");
+  const certActionsEl = document.getElementById("cert-actions");
+  const downloadCertBtn = document.getElementById("download-cert-btn");
+  const certCooldownNote = document.getElementById("cert-cooldown-note");
+
+  const CERT_COOLDOWN_MS = 10 * 60 * 1000;
+  let activeCertData = null;
+  let certCooldownTimer = 0;
+
+  function getCertCooldownRemaining(prn) {
+    if (!prn) return 0;
+    const lastTs = parseInt(localStorage.getItem(`mc-cert-dl-${prn}`) || "0", 10);
+    if (!lastTs) return 0;
+    return Math.max(0, lastTs + CERT_COOLDOWN_MS - Date.now());
+  }
+
+  function syncCertCooldownUI() {
+    clearInterval(certCooldownTimer);
+    if (!downloadCertBtn || !certCooldownNote || !activeCertData) return;
+
+    const update = () => {
+      const rem = getCertCooldownRemaining(activeCertData.studentPrn);
+      if (rem > 0) {
+        const mins = Math.floor(rem / 60000);
+        const secs = Math.floor((rem % 60000) / 1000);
+        downloadCertBtn.disabled = true;
+        certCooldownNote.textContent = `Next download available in ${mins}m ${String(secs).padStart(2, "0")}s (10-min anti-spam limit)`;
+        return true;
+      }
+      downloadCertBtn.disabled = false;
+      certCooldownNote.textContent = "Ready · 1 download per 10 minutes";
+      return false;
+    };
+
+    if (update()) {
+      certCooldownTimer = setInterval(() => {
+        if (!update()) clearInterval(certCooldownTimer);
+      }, 1000);
+    }
+  }
+
+  function downloadCertificateImage(cert) {
+    const width = 1400;
+    const height = 990;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    const fontStack = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+    // Rich obsidian & midnight-blue backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, "#05070E");
+    bgGrad.addColorStop(0.5, "#0B1120");
+    bgGrad.addColorStop(1, "#05070E");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(width / 2, height * 0.36, 40, width / 2, height * 0.36, 620);
+    glow.addColorStop(0, "rgba(77, 163, 255, 0.2)");
+    glow.addColorStop(1, "rgba(77, 163, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Double border frame
+    drawRoundedRect(ctx, 36, 36, width - 72, height - 72, 28);
+    ctx.fillStyle = "rgba(18, 22, 34, 0.88)";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(77, 163, 255, 0.55)";
+    ctx.stroke();
+
+    drawRoundedRect(ctx, 54, 54, width - 108, height - 108, 20);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+
+    // University & Department Header
+    ctx.fillStyle = "#4DA3FF";
+    ctx.font = `700 20px ${fontStack}`;
+    ctx.fillText("SANJIVANI UNIVERSITY  ·  DEPARTMENT OF IMTECH", width / 2, 130);
+
+    // Certificate Title
+    const isTop3 = cert.result && cert.result.overallRank <= 3;
+    ctx.fillStyle = "#F2F0EB";
+    ctx.font = `700 50px ${fontStack}`;
+    ctx.fillText(
+      isTop3 ? "CERTIFICATE OF ACHIEVEMENT" : "CERTIFICATE OF PARTICIPATION",
+      width / 2,
+      206
+    );
+
+    // Accent divider line
+    ctx.strokeStyle = "rgba(77, 163, 255, 0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(width / 2 - 140, 234);
+    ctx.lineTo(width / 2 + 140, 234);
+    ctx.stroke();
+
+    // Subtitle
+    ctx.fillStyle = "rgba(242, 240, 235, 0.72)";
+    ctx.font = `500 22px ${fontStack}`;
+    ctx.fillText("This certificate is proudly presented to", width / 2, 304);
+
+    // Student Name
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 54px ${fontStack}`;
+    ctx.fillText(cert.studentName || "FY I.M.Tech Student", width / 2, 378);
+
+    // PRN + Class pill
+    ctx.fillStyle = "#8ECAFF";
+    ctx.font = `600 22px 'Segoe UI', monospace`;
+    ctx.fillText(`PRN: ${cert.studentPrn}   ·   Class: FY I.M.Tech`, width / 2, 424);
+
+    // Achievement body
+    ctx.fillStyle = "rgba(242, 240, 235, 0.84)";
+    ctx.font = `500 23px ${fontStack}`;
+    ctx.fillText(
+      `for successfully presenting "${cert.projectTitle}" in the ${cert.track} track`,
+      width / 2,
+      496
+    );
+    ctx.fillText(
+      `as a member of ${cert.teamNo ? cert.teamNo + " · " : ""}Team "${cert.teamName}" at the IMTech Mini Conference.`,
+      width / 2,
+      534
+    );
+
+    // Score & Rank pill (if evaluated)
+    if (cert.result) {
+      drawRoundedRect(ctx, width / 2 - 330, 580, 660, 58, 29);
+      ctx.fillStyle = "rgba(74, 222, 128, 0.14)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(74, 222, 128, 0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#4ADE80";
+      ctx.font = `700 21px ${fontStack}`;
+      ctx.fillText(
+        `Score: ${cert.result.total} / 100   ·   Overall Rank: #${cert.result.overallRank} of ${cert.result.totalEvaluated}   ·   Track Rank: #${cert.result.trackRank}`,
+        width / 2,
+        616
+      );
+    }
+
+    // Date & Signatures
+    const dateTextEl = document.getElementById("event-date-ref");
+    const rawEventDate = dateTextEl ? dateTextEl.textContent.trim() : "";
+    const displayDate =
+      rawEventDate && !rawEventDate.includes("[DATE]")
+        ? rawEventDate
+        : new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(180, 810);
+    ctx.lineTo(460, 810);
+    ctx.moveTo(width - 460, 810);
+    ctx.lineTo(width - 180, 810);
+    ctx.stroke();
+
+    ctx.fillStyle = "#F2F0EB";
+    ctx.font = `600 18px ${fontStack}`;
+    ctx.fillText("Conference Coordinator", 320, 842);
+    ctx.fillText("Head of Department, IMTech", width - 320, 842);
+
+    ctx.fillStyle = "rgba(242, 240, 235, 0.65)";
+    ctx.font = `500 16px ${fontStack}`;
+    ctx.fillText(`Issued on ${displayDate}`, width / 2, 836);
+    ctx.fillText("Sanjivani University · Verified Digital Certificate", width / 2, 896);
+
+    ctx.textAlign = "left";
+    const safePrn = cert.studentPrn.replace(/[^a-z0-9]+/gi, "");
+    const link = document.createElement("a");
+    link.download = `IMTech-Certificate-${safePrn}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  if (downloadCertBtn) {
+    downloadCertBtn.addEventListener("click", () => {
+      if (!activeCertData) return;
+      const rem = getCertCooldownRemaining(activeCertData.studentPrn);
+      if (rem > 0) {
+        syncCertCooldownUI();
+        showToast("Please wait for the 10-minute cooldown before downloading again.", "error");
+        return;
+      }
+      downloadCertificateImage(activeCertData);
+      localStorage.setItem(`mc-cert-dl-${activeCertData.studentPrn}`, String(Date.now()));
+      syncCertCooldownUI();
+      flashButtonDone(downloadCertBtn, "✓ Certificate Saved!", "Download Certificate (PNG)");
+      showToast("Certificate downloaded! Next download unlocked in 10 min.", "success");
+    });
+  }
 
   function setCheckResult(msg, type) {
     if (!checkStatusResult) return;
@@ -1323,6 +1522,9 @@
       }
 
       if (checkStatusBtn) checkStatusBtn.disabled = true;
+      activeCertData = null;
+      clearInterval(certCooldownTimer);
+      if (certActionsEl) certActionsEl.setAttribute("hidden", "");
       if (resultBoxEl) {
         resultBoxEl.setAttribute("hidden", "");
         resultBoxEl.innerHTML = "";
@@ -1380,6 +1582,20 @@
           resultBoxEl.appendChild(metrics);
           resultBoxEl.appendChild(breakdown);
           resultBoxEl.removeAttribute("hidden");
+        }
+
+        if (certActionsEl && result.resultsPublished) {
+          activeCertData = {
+            studentName: result.studentName || "FY I.M.Tech Student",
+            studentPrn: result.studentPrn || prn,
+            teamNo: result.teamNo || "",
+            teamName: result.teamName || "",
+            track: result.track || "",
+            projectTitle: result.projectTitle || "",
+            result: result.result || null,
+          };
+          certActionsEl.removeAttribute("hidden");
+          syncCertCooldownUI();
         }
       } catch (err) {
         setCheckResult("Network error while checking status. Please try again.", "error");
