@@ -637,17 +637,26 @@
           <fieldset class="members-fieldset payment-fieldset">
             <legend>Registration Fee &amp; UPI Payment</legend>
             <div class="payment-banner">
-              <div>
+              <div class="payment-info">
                 <p class="payment-fee">Team Fee: <strong id="fee-amount">[FEE]</strong></p>
                 <p class="payment-upi">UPI ID: <strong id="upi-id-text">[UPI_ID]</strong></p>
+                <div class="payment-actions">
+                  <button type="button" id="copy-upi-btn" class="btn btn-secondary btn-sm">
+                    Copy UPI ID
+                  </button>
+                  <a id="upi-pay-link" class="btn btn-secondary btn-sm" href="#register">
+                    Pay via UPI App
+                  </a>
+                </div>
               </div>
-              <div class="payment-actions">
-                <button type="button" id="copy-upi-btn" class="btn btn-secondary btn-sm">
-                  Copy UPI ID
-                </button>
-                <a id="upi-pay-link" class="btn btn-secondary btn-sm" href="#register">
-                  Pay via UPI App
-                </a>
+              <div id="upi-qr-box" class="upi-qr-box">
+                <img
+                  id="upi-qr-img"
+                  src="upi-qr.png"
+                  alt="UPI Payment QR Code"
+                  onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                />
+                <span class="upi-qr-placeholder" hidden>UPI QR<br />Coming Soon</span>
               </div>
             </div>
             <p class="field-hint">
