@@ -830,14 +830,54 @@ body::-webkit-scrollbar,
   gap: 18px;
 }
 
+.track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
 .track-badge {
   display: inline-block;
-  margin-bottom: 12px;
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.track-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: rgba(77, 163, 255, 0.1);
+  border: 1px solid rgba(77, 163, 255, 0.25);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.25s ease;
+}
+
+.track-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.track-card:hover .icon-sparkle {
+  transform: rotate(45deg) scale(1.12);
+  background: rgba(77, 163, 255, 0.18);
+}
+
+.track-card:hover .icon-compass {
+  transform: rotate(65deg) scale(1.1);
+  background: rgba(77, 163, 255, 0.18);
+}
+
+.track-card:hover .icon-nodes {
+  transform: scale(1.14) translateY(-2px);
+  background: rgba(77, 163, 255, 0.18);
 }
 
 .glass-card h3 {
@@ -1446,6 +1486,15 @@ input[aria-invalid="true"],
 select[aria-invalid="true"],
 textarea[aria-invalid="true"] {
   border-color: var(--error);
+  animation: microShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes microShake {
+  0%, 100% { transform: translateX(0); }
+  22%      { transform: translateX(-5px); }
+  45%      { transform: translateX(5px); }
+  70%      { transform: translateX(-3px); }
+  88%      { transform: translateX(2px); }
 }
 
 input[data-valid="true"] {
