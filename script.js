@@ -1409,7 +1409,7 @@
     }
   }
 
-  const WHATSAPP_GROUP_URL = "[WHATSAPP_GROUP_URL]";
+  const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/FjnVbuvxTgc3d9AF04RcdQ?s=cl&p=a&iam=2";
   document.querySelectorAll(".js-whatsapp-group").forEach((link) => {
     if (WHATSAPP_GROUP_URL.startsWith("http")) {
       link.setAttribute("href", WHATSAPP_GROUP_URL);
