@@ -1709,6 +1709,47 @@ input[data-valid="true"] {
   flex: 1 1 240px;
 }
 
+.result-box[hidden] {
+  display: none;
+}
+
+.result-box {
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.08);
+  display: grid;
+  gap: 12px;
+}
+
+.result-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.result-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.result-pill strong {
+  color: var(--accent);
+}
+
+.result-breakdown {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
 .contact-copy {
   margin: 0;
   color: var(--text-muted);

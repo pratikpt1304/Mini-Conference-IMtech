@@ -1280,6 +1280,7 @@
   const statusPrnInput = document.getElementById("status-prn");
   const checkStatusBtn = document.getElementById("check-status-btn");
   const checkStatusResult = document.getElementById("check-status-result");
+  const resultBoxEl = document.getElementById("result-box");
 
   function setCheckResult(msg, type) {
     if (!checkStatusResult) return;
@@ -1322,6 +1323,10 @@
       }
 
       if (checkStatusBtn) checkStatusBtn.disabled = true;
+      if (resultBoxEl) {
+        resultBoxEl.setAttribute("hidden", "");
+        resultBoxEl.innerHTML = "";
+      }
       setCheckResult("Checking team status...", "");
       showLoader("Checking team status...");
 
@@ -1344,6 +1349,38 @@
           `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
           "success"
         );
+
+        if (resultBoxEl && result.resultsPublished && result.result) {
+          const r = result.result;
+          resultBoxEl.innerHTML = "";
+          const metrics = document.createElement("div");
+          metrics.className = "result-metrics";
+
+          const pills = [
+            { label: "Score: ", val: `${r.total} / 100` },
+            { label: "Overall Rank: ", val: `#${r.overallRank} of ${r.totalEvaluated}` },
+            { label: `Track Rank (${result.track}): `, val: `#${r.trackRank} of ${r.trackTotal}` },
+          ];
+          pills.forEach((p) => {
+            const span = document.createElement("span");
+            span.className = "result-pill";
+            span.appendChild(document.createTextNode(p.label));
+            const strong = document.createElement("strong");
+            strong.textContent = p.val;
+            span.appendChild(strong);
+            metrics.appendChild(span);
+          });
+
+          const breakdown = document.createElement("p");
+          breakdown.className = "result-breakdown";
+          breakdown.textContent =
+            `Breakdown — Innovation: ${r.innovation}/25 · Technical: ${r.technical}/25 · ` +
+            `Usefulness: ${r.usefulness}/20 · Presentation: ${r.presentation}/20 · Q&A: ${r.qa}/10`;
+
+          resultBoxEl.appendChild(metrics);
+          resultBoxEl.appendChild(breakdown);
+          resultBoxEl.removeAttribute("hidden");
+        }
       } catch (err) {
         setCheckResult("Network error while checking status. Please try again.", "error");
       } finally {

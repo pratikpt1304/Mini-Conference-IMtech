@@ -201,6 +201,80 @@ function handleStatusCheck(data) {
   const slidesLink = String(rows[topIdx][11] || "").trim();
   const slideStatus = String(rows[topIdx][12] || "").trim() || (slidesLink ? "Pending Review" : "Not Uploaded");
 
+  const resultsPublished =
+    PropertiesService.getScriptProperties().getProperty("RESULTS_PUBLISHED") === "true";
+  let resultInfo = null;
+
+  if (resultsPublished) {
+    const evalSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Judge Evaluation");
+    if (evalSheet && evalSheet.getLastRow() >= 3) {
+      const evalRows = evalSheet.getRange(3, 1, evalSheet.getLastRow() - 2, 12).getValues();
+      const scored = [];
+
+      for (let r = 0; r < evalRows.length; r++) {
+        const eNo = String(evalRows[r][0] || "").trim();
+        const eTrack = String(evalRows[r][1] || "").trim();
+        const eName = String(evalRows[r][2] || "").trim();
+        const rawTotal = evalRows[r][10];
+        if (rawTotal !== "" && rawTotal !== null && !isNaN(Number(rawTotal))) {
+          scored.push({
+            teamNo: eNo,
+            track: eTrack,
+            teamName: eName,
+            innovation: Number(evalRows[r][5] || 0),
+            technical: Number(evalRows[r][6] || 0),
+            usefulness: Number(evalRows[r][7] || 0),
+            presentation: Number(evalRows[r][8] || 0),
+            qa: Number(evalRows[r][9] || 0),
+            total: Number(rawTotal),
+          });
+        }
+      }
+
+      // Sort descending by total marks to compute competition ranks (1, 1, 3...)
+      scored.sort((a, b) => b.total - a.total);
+      let myEntry = null;
+      let overallRank = 0;
+      for (let i = 0; i < scored.length; i++) {
+        const rank = i > 0 && scored[i].total === scored[i - 1].total ? overallRank : i + 1;
+        overallRank = rank;
+        if (
+          (teamNo && scored[i].teamNo === teamNo) ||
+          scored[i].teamName.toLowerCase() === teamName.toLowerCase()
+        ) {
+          myEntry = scored[i];
+          myEntry.overallRank = rank;
+          break;
+        }
+      }
+
+      if (myEntry) {
+        const trackScored = scored.filter((s) => s.track === myEntry.track);
+        let tRank = 0;
+        let myTrackRank = 1;
+        for (let i = 0; i < trackScored.length; i++) {
+          tRank = i > 0 && trackScored[i].total === trackScored[i - 1].total ? tRank : i + 1;
+          if (trackScored[i] === myEntry) {
+            myTrackRank = tRank;
+            break;
+          }
+        }
+        resultInfo = {
+          total: myEntry.total,
+          overallRank: myEntry.overallRank,
+          totalEvaluated: scored.length,
+          trackRank: myTrackRank,
+          trackTotal: trackScored.length,
+          innovation: myEntry.innovation,
+          technical: myEntry.technical,
+          usefulness: myEntry.usefulness,
+          presentation: myEntry.presentation,
+          qa: myEntry.qa,
+        };
+      }
+    }
+  }
+
   return jsonResponse({
     ok: true,
     teamNo: teamNo,
@@ -208,6 +282,8 @@ function handleStatusCheck(data) {
     track: track,
     projectTitle: projectTitle,
     slideStatus: slideStatus,
+    resultsPublished: resultsPublished,
+    result: resultInfo,
   });
 }
 
@@ -425,8 +501,23 @@ function doPost(e) {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("Conference Tools")
-    .addItem("Generate Judge Evaluation Sheets", "generateEvaluationSheets")
+    .addItem("Generate Judge Evaluation Sheet", "generateEvaluationSheets")
+    .addSeparator()
+    .addItem("Publish Results to Website", "publishResults")
+    .addItem("Hide Results from Website", "hideResults")
     .addToUi();
+}
+
+function publishResults() {
+  PropertiesService.getScriptProperties().setProperty("RESULTS_PUBLISHED", "true");
+  SpreadsheetApp.getUi().alert(
+    "Results are now LIVE! Students can see their Marks, Overall Rank, and Track Rank under Check Team, Slides & Results."
+  );
+}
+
+function hideResults() {
+  PropertiesService.getScriptProperties().setProperty("RESULTS_PUBLISHED", "false");
+  SpreadsheetApp.getUi().alert("Results are now hidden from the website.");
 }
 
 function generateEvaluationSheets() {
