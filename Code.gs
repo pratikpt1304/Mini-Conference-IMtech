@@ -13,6 +13,7 @@ const SLIDES_FOLDER_NAME = "IMTech Mini Conference Slides";
 const PRN_REGEX = /^[0-9]{4}[A-Z]{4}[0-9]{4}$/;
 
 const HEADERS = [
+  "Team No.",
   "Team Name",
   "Class",
   "Member Name",
@@ -28,10 +29,10 @@ const HEADERS = [
 ];
 
 // Generous column widths (px) so nothing looks squished
-const COL_WIDTHS = [180, 120, 220, 150, 130, 230, 140, 220, 340, 190, 260, 140];
+const COL_WIDTHS = [110, 180, 120, 220, 150, 130, 230, 140, 220, 340, 190, 260, 140];
 
-// Zero-indexed column for PRN in HEADERS (Column D)
-const PRN_COL_INDEX = 3;
+// Zero-indexed column for PRN in HEADERS (Column E)
+const PRN_COL_INDEX = 4;
 
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
@@ -135,15 +136,17 @@ function handleSlideUpload(data) {
 
   // Walk up to the team's top row (where Team Name is non-empty)
   let topIdx = matchedIdx;
-  while (topIdx > 0 && !String(rows[topIdx][0] || "").trim()) {
+  while (topIdx > 0 && !String(rows[topIdx][1] || "").trim()) {
     topIdx--;
   }
 
-  const teamName = String(rows[topIdx][0] || "Team").trim();
-  const track = String(rows[topIdx][6] || "Track").trim().replace("/", "-");
+  const teamNo = String(rows[topIdx][0] || "").trim();
+  const teamName = String(rows[topIdx][1] || "Team").trim();
+  const track = String(rows[topIdx][7] || "Track").trim().replace("/", "-");
   const extMatch = rawName.match(/\.(pdf|pptx|ppt)$/i);
   const ext = extMatch ? extMatch[0].toLowerCase() : ".pdf";
-  const safeFileName = (track + " - " + teamName + " - " + prn + ext).replace(/[\\/:*?"<>|]/g, "-");
+  const prefix = teamNo ? teamNo + " - " : "";
+  const safeFileName = (prefix + track + " - " + teamName + " - " + prn + ext).replace(/[\\/:*?"<>|]/g, "-");
 
   const bytes = Utilities.base64Decode(fileBase64);
   const blob = Utilities.newBlob(bytes, mimeType, safeFileName);
@@ -151,10 +154,11 @@ function handleSlideUpload(data) {
   const file = folder.createFile(blob);
 
   const sheetRowNum = topIdx + 2;
-  sheet.getRange(sheetRowNum, 11, 1, 2).setValues([[file.getUrl(), "Pending Review"]]);
+  sheet.getRange(sheetRowNum, 12, 1, 2).setValues([[file.getUrl(), "Pending Review"]]);
 
   return jsonResponse({
     ok: true,
+    teamNo: teamNo,
     teamName: teamName,
     fileName: safeFileName,
   });
@@ -186,18 +190,20 @@ function handleStatusCheck(data) {
   }
 
   let topIdx = matchedIdx;
-  while (topIdx > 0 && !String(rows[topIdx][0] || "").trim()) {
+  while (topIdx > 0 && !String(rows[topIdx][1] || "").trim()) {
     topIdx--;
   }
 
-  const teamName = String(rows[topIdx][0] || "").trim();
-  const track = String(rows[topIdx][6] || "").trim();
-  const projectTitle = String(rows[topIdx][7] || "").trim();
-  const slidesLink = String(rows[topIdx][10] || "").trim();
-  const slideStatus = String(rows[topIdx][11] || "").trim() || (slidesLink ? "Pending Review" : "Not Uploaded");
+  const teamNo = String(rows[topIdx][0] || "").trim();
+  const teamName = String(rows[topIdx][1] || "").trim();
+  const track = String(rows[topIdx][7] || "").trim();
+  const projectTitle = String(rows[topIdx][8] || "").trim();
+  const slidesLink = String(rows[topIdx][11] || "").trim();
+  const slideStatus = String(rows[topIdx][12] || "").trim() || (slidesLink ? "Pending Review" : "Not Uploaded");
 
   return jsonResponse({
     ok: true,
+    teamNo: teamNo,
     teamName: teamName,
     track: track,
     projectTitle: projectTitle,
@@ -289,6 +295,21 @@ function doPost(e) {
       }
     }
 
+    // Assign sequential Team No. (TEAM #01, TEAM #02...) for hall distribution
+    let maxTeamNum = 0;
+    if (lastRow > 1) {
+      const existingNos = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let r = 0; r < existingNos.length; r++) {
+        const m = String(existingNos[r][0] || "").match(/(\d+)/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxTeamNum) maxTeamNum = n;
+        }
+      }
+    }
+    const nextNum = maxTeamNum + 1;
+    const teamNo = "TEAM #" + (nextNum < 10 ? "0" + nextNum : String(nextNum));
+
     const timestamp = Utilities.formatDate(
       new Date(),
       "Asia/Kolkata",
@@ -304,6 +325,7 @@ function doPost(e) {
     // Build spacious vertical team block (omit 4th member row if only 3 members)
     const rows = [
       [
+        teamNo,
         teamName,
         "FY I.M.Tech",
         "1. " + normalizedMembers[0].name + " (Leader)",
@@ -320,6 +342,7 @@ function doPost(e) {
       [
         "",
         "",
+        "",
         "2. " + normalizedMembers[1].name,
         normalizedMembers[1].prn,
         "",
@@ -332,6 +355,7 @@ function doPost(e) {
         "",
       ],
       [
+        "",
         "",
         "",
         "3. " + normalizedMembers[2].name,
@@ -351,6 +375,7 @@ function doPost(e) {
       rows.push([
         "",
         "",
+        "",
         "4. " + normalizedMembers[3].name,
         normalizedMembers[3].prn,
         "",
@@ -365,7 +390,7 @@ function doPost(e) {
     }
 
     // Blank separator row between teams
-    rows.push(["", "", "", "", "", "", "", "", "", "", "", ""]);
+    rows.push(["", "", "", "", "", "", "", "", "", "", "", "", ""]);
 
     const startRow = sheet.getLastRow() + 1;
     const blockRange = sheet.getRange(startRow, 1, rows.length, HEADERS.length);
@@ -377,6 +402,7 @@ function doPost(e) {
 
     return jsonResponse({
       ok: true,
+      teamNo: teamNo,
       teamName: teamName,
       track: track,
       memberCount: normalizedMembers.length,
@@ -416,14 +442,16 @@ function generateEvaluationSheets() {
 
   let currentTeam = null;
   for (let r = 0; r < data.length; r++) {
-    const teamName = String(data[r][0] || "").trim();
-    const memberName = String(data[r][2] || "").trim();
-    const prn = String(data[r][3] || "").trim();
-    const track = String(data[r][6] || "").trim();
-    const projectTitle = String(data[r][7] || "").trim();
+    const teamNo = String(data[r][0] || "").trim();
+    const teamName = String(data[r][1] || "").trim();
+    const memberName = String(data[r][3] || "").trim();
+    const prn = String(data[r][4] || "").trim();
+    const track = String(data[r][7] || "").trim();
+    const projectTitle = String(data[r][8] || "").trim();
 
     if (teamName) {
       currentTeam = {
+        teamNo: teamNo,
         teamName: teamName,
         track: track || "Open Innovation",
         projectTitle: projectTitle,
@@ -499,7 +527,7 @@ function generateEvaluationSheets() {
     const rows = teams.map((t, idx) => {
       const rowNum = idx + 3;
       return [
-        idx + 1,
+        t.teamNo || ("#" + (idx + 1)),
         t.track,
         t.teamName,
         t.projectTitle,

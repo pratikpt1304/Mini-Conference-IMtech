@@ -139,93 +139,134 @@
   }
 
   function downloadReceiptImage(data) {
-    const width = 960;
-    const height = 620 + (data.members.length === 4 ? 38 : 0);
+    const width = 980;
+    const height = 680 + (data.members.length === 4 ? 48 : 0);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
+    const fontStack = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    const teamNo = data.teamNo || "TEAM #01";
 
     // Deep obsidian background
-    ctx.fillStyle = "#05070E";
+    ctx.fillStyle = "#04060C";
     ctx.fillRect(0, 0, width, height);
 
-    // Ambient blue glow
-    const glow = ctx.createRadialGradient(width * 0.85, 90, 20, width * 0.85, 90, 420);
-    glow.addColorStop(0, "rgba(77, 163, 255, 0.28)");
-    glow.addColorStop(1, "rgba(77, 163, 255, 0)");
-    ctx.fillStyle = glow;
+    // Subtle ambient glows
+    const glowTop = ctx.createRadialGradient(width * 0.85, 80, 20, width * 0.85, 80, 440);
+    glowTop.addColorStop(0, "rgba(77, 163, 255, 0.28)");
+    glowTop.addColorStop(1, "rgba(77, 163, 255, 0)");
+    ctx.fillStyle = glowTop;
     ctx.fillRect(0, 0, width, height);
 
-    // Frosted glass card container
-    const pad = 42;
-    drawRoundedRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 32);
-    ctx.fillStyle = "rgba(28, 28, 34, 0.86)";
+    const glowBot = ctx.createRadialGradient(120, height - 80, 20, 120, height - 80, 360);
+    glowBot.addColorStop(0, "rgba(0, 102, 204, 0.2)");
+    glowBot.addColorStop(1, "rgba(0, 102, 204, 0)");
+    ctx.fillStyle = glowBot;
+    ctx.fillRect(0, 0, width, height);
+
+    // Main Liquid-Glass Pass card
+    const pad = 40;
+    const cardW = width - pad * 2;
+    const cardH = height - pad * 2;
+    drawRoundedRect(ctx, pad, pad, cardW, cardH, 32);
+    ctx.fillStyle = "rgba(22, 24, 32, 0.9)";
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.stroke();
 
-    // Kicker
-    ctx.fillStyle = "#4DA3FF";
-    ctx.font = "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("IMTECH MINI CONFERENCE · SANJIVANI UNIVERSITY", 82, 102);
+    // Top-right TEAM #XX badge
+    drawRoundedRect(ctx, width - 380, 74, 150, 38, 19);
+    ctx.fillStyle = "rgba(77, 163, 255, 0.18)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(77, 163, 255, 0.65)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#8ECAFF";
+    ctx.font = `700 16px ${fontStack}`;
+    ctx.fillText(teamNo, width - 346, 99);
 
-    // Confirmed pill
-    drawRoundedRect(ctx, width - 222, 76, 140, 36, 18);
+    // Top-right CONFIRMED badge
+    drawRoundedRect(ctx, width - 216, 74, 136, 38, 19);
     ctx.fillStyle = "rgba(74, 222, 128, 0.16)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(74, 222, 128, 0.5)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.55)";
+    ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.fillStyle = "#4ADE80";
-    ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("CONFIRMED", width - 196, 99);
+    ctx.font = `700 14px ${fontStack}`;
+    ctx.fillText("CONFIRMED", width - 190, 98);
+
+    // Header kicker
+    ctx.fillStyle = "#4DA3FF";
+    ctx.font = `700 15px ${fontStack}`;
+    ctx.fillText("SANJIVANI UNIVERSITY · IMTECH MINI CONFERENCE", 82, 98);
 
     // Team Name
     ctx.fillStyle = "#F2F0EB";
-    ctx.font = "700 38px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText(data.teamName, 82, 160);
+    ctx.font = `700 40px ${fontStack}`;
+    ctx.fillText(data.teamName, 82, 162);
 
-    // Meta line: Class · Track
-    ctx.fillStyle = "rgba(242, 240, 235, 0.72)";
-    ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText(`${data.className}   ·   Track: ${data.track}`, 82, 198);
+    // Class · Track pill line
+    ctx.fillStyle = "rgba(242, 240, 235, 0.74)";
+    ctx.font = `500 19px ${fontStack}`;
+    ctx.fillText(`${data.className}   ·   Track: ${data.track}   ·   Official Entry Pass`, 82, 198);
 
-    // Divider
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    // Perforated ticket-stub divider with side notches
+    const stubY = 232;
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(82, 224);
-    ctx.lineTo(width - 82, 224);
+    ctx.moveTo(pad + 18, stubY);
+    ctx.lineTo(width - pad - 18, stubY);
     ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#04060C";
+    ctx.beginPath();
+    ctx.arc(pad, stubY, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(width - pad, stubY, 14, 0, Math.PI * 2);
+    ctx.fill();
 
     // Project Title
-    ctx.fillStyle = "rgba(242, 240, 235, 0.6)";
-    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("PROJECT TITLE", 82, 260);
+    ctx.fillStyle = "rgba(242, 240, 235, 0.56)";
+    ctx.font = `700 13px ${fontStack}`;
+    ctx.fillText("PROJECT TITLE", 82, 272);
     ctx.fillStyle = "#F2F0EB";
-    ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText(data.projectTitle, 82, 290);
+    ctx.font = `600 22px ${fontStack}`;
+    ctx.fillText(data.projectTitle, 82, 302);
 
-    // Members
-    ctx.fillStyle = "rgba(242, 240, 235, 0.6)";
-    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("TEAM MEMBERS", 82, 342);
+    // Members Header
+    ctx.fillStyle = "rgba(242, 240, 235, 0.56)";
+    ctx.font = `700 13px ${fontStack}`;
+    ctx.fillText("REGISTERED TEAM ROSTER", 82, 348);
 
     data.members.forEach((m, idx) => {
-      const y = 378 + idx * 38;
+      const rowY = 366 + idx * 48;
+      drawRoundedRect(ctx, 82, rowY, width - 164, 40, 12);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
       ctx.fillStyle = "#F2F0EB";
-      ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.font = `500 18px ${fontStack}`;
       const label = idx === 0 ? `${idx + 1}. ${m.name} (Leader)` : `${idx + 1}. ${m.name}`;
-      ctx.fillText(label, 82, y);
+      ctx.fillText(label, 100, rowY + 26);
 
       ctx.fillStyle = "#4DA3FF";
-      ctx.font = "600 19px 'Segoe UI', monospace";
-      ctx.fillText(m.prn, width - 250, y);
+      ctx.font = "600 17px 'Segoe UI', monospace";
+      ctx.fillText(m.prn, width - 252, rowY + 26);
     });
 
     // Footer
-    const footerY = height - 78;
+    const footerY = height - 74;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
     ctx.beginPath();
     ctx.moveTo(82, footerY - 30);
@@ -233,13 +274,14 @@
     ctx.stroke();
 
     ctx.fillStyle = "rgba(242, 240, 235, 0.65)";
-    ctx.font = "500 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.font = `500 15px ${fontStack}`;
     ctx.fillText(`Saved: ${data.timestamp}`, 82, footerY);
-    ctx.fillText("Keep this pass for event-day check-in", width - 375, footerY);
+    ctx.fillText("Show this pass at hall check-in on event day", width - 388, footerY);
 
     const safeTeam = data.teamName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    const safeNo = teamNo.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
     const link = document.createElement("a");
-    link.download = `IMTech-Receipt-${safeTeam || "Team"}.png`;
+    link.download = `IMTech-Pass-${safeNo}-${safeTeam || "Team"}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
@@ -807,8 +849,9 @@
         }
 
         // Show success only after the Sheet save succeeds
+        const teamNoLabel = result.teamNo ? `${result.teamNo} · ` : "";
         setStatus(
-          `Registration saved for "${result.teamName}" (${result.memberCount} members · ${result.track}).`,
+          `Registration saved: ${teamNoLabel}"${result.teamName}" (${result.memberCount} members · ${result.track}).`,
           "success"
         );
         if (liveTeamsCountEl && liveTeamsPill) {
@@ -822,7 +865,9 @@
         }
         if (receiptCard && receiptTextEl) {
           const savedTime = result.timestamp || new Date().toLocaleString();
+          const teamNo = result.teamNo || "TEAM #01";
           lastReceiptData = {
+            teamNo,
             teamName: result.teamName,
             className: payload.className,
             track: result.track,
@@ -834,7 +879,7 @@
             .map((m, i) => `  ${i + 1}. ${m.name} (${m.prn})`)
             .join("\n");
           receiptTextEl.textContent = [
-            "IMTech Mini Conference · Sanjivani University",
+            `IMTech Mini Conference · Sanjivani University (${teamNo})`,
             `Team: ${result.teamName} (${payload.className})`,
             `Track: ${result.track}`,
             `Project: ${payload.projectTitle}`,
@@ -1294,8 +1339,9 @@
           );
           return;
         }
+        const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
         setCheckResult(
-          `Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
+          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Project: ${result.projectTitle} · Slides: ${result.slideStatus}`,
           "success"
         );
       } catch (err) {
