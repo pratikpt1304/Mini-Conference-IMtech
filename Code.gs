@@ -39,9 +39,22 @@ function jsonResponse(obj) {
   );
 }
 
-// Health check only — never expose Sheet rows publicly.
+// Health check + privacy-safe team count only — never expose Sheet rows publicly.
 function doGet() {
-  return jsonResponse({ ok: true, status: "active" });
+  let teamCount = 0;
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    if (sheet && sheet.getLastRow() > 1) {
+      const colA = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+      for (let i = 0; i < colA.length; i++) {
+        if (String(colA[i][0] || "").trim()) {
+          teamCount++;
+        }
+      }
+    }
+  } catch (err) {}
+  return jsonResponse({ ok: true, status: "active", teamCount: teamCount });
 }
 
 function getOrCreateSheet() {

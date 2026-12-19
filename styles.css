@@ -1609,6 +1609,65 @@ input[data-valid="true"] {
   gap: 24px;
 }
 
+.meta-pill-live {
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.meta-pill-live[hidden] {
+  display: none;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+}
+
+.slide-guide-card {
+  margin-bottom: 20px;
+  padding: 18px 24px;
+}
+
+.slide-guide-summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.slide-guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.slide-guide-summary::after {
+  content: "+";
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.slide-guide-card[open] .slide-guide-summary::after {
+  content: "−";
+}
+
+.slide-guide-list {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.slide-guide-list strong {
+  color: var(--text);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

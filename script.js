@@ -811,6 +811,11 @@
           `Registration saved for "${result.teamName}" (${result.memberCount} members · ${result.track}).`,
           "success"
         );
+        if (liveTeamsCountEl && liveTeamsPill) {
+          const cur = parseInt(liveTeamsCountEl.textContent || "0", 10) || 0;
+          liveTeamsCountEl.textContent = String(cur + 1);
+          liveTeamsPill.removeAttribute("hidden");
+        }
         showToast(`"${result.teamName}" registered!`, "success");
         if (submitBtn) {
           flashButtonDone(submitBtn, "✓ Registered!", "Submit registration");
@@ -1355,6 +1360,23 @@
       flashButtonDone(addCalendarBtn, "✓ Added!", "Add to Calendar (.ics)");
       showToast("Event calendar (.ics) downloaded!", "success");
     });
+  }
+
+  // -------------------------------------------------------
+  // Live Registered Teams Counter (privacy-safe count only)
+  // -------------------------------------------------------
+  const liveTeamsPill = document.getElementById("live-teams-pill");
+  const liveTeamsCountEl = document.getElementById("live-teams-count");
+  if (APPS_SCRIPT_URL && liveTeamsPill && liveTeamsCountEl) {
+    fetch(APPS_SCRIPT_URL)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.ok && typeof data.teamCount === "number") {
+          liveTeamsCountEl.textContent = String(data.teamCount);
+          liveTeamsPill.removeAttribute("hidden");
+        }
+      })
+      .catch(() => {});
   }
 
   // Register PWA Service Worker
