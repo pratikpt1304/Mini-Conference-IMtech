@@ -495,7 +495,7 @@ function doPost(e) {
     const payFolder = payFolders.hasNext() ? payFolders.next() : DriveApp.createFolder(PAYMENT_FOLDER_NAME);
     const payExtMatch = paymentFileName.match(/\.(jpg|jpeg|png|webp|pdf)$/i);
     const payExt = payExtMatch ? payExtMatch[0].toLowerCase() : ".jpg";
-    const safePayName = (teamNo + " - " + String(data.teamName || "Team").trim() + " - " + utrNumber + payExt)
+    const safePayName = (String(data.teamName || "Team").trim() + " - " + teamNo + " - " + utrNumber + payExt)
       .replace(/[\\/:*?"<>|]/g, "-");
     const payBlob = Utilities.newBlob(Utilities.base64Decode(paymentBase64), paymentMimeType, safePayName);
     const payFile = payFolder.createFile(payBlob);
