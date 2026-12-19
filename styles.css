@@ -1786,6 +1786,19 @@ input[data-valid="true"] {
   box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
 }
 
+.slide-template-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.slide-template-note {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
 .slide-guide-card {
   margin-bottom: 20px;
   padding: 18px 24px;
