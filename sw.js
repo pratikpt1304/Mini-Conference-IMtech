@@ -1,4 +1,4 @@
-const CACHE_NAME = "imtech-mc-v77";
+const CACHE_NAME = "imtech-mc-v78";
 const ASSETS = [
   "/",
   "/index.html",
@@ -32,9 +32,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so updates from Cloudflare always show quickly, with offline fallback
+  // Network-first with HTTP cache revalidation so Cloudflare updates show immediately
+  const req =
+    event.request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js")
+      ? new Request(event.request, { cache: "no-cache" })
+      : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
