@@ -160,6 +160,22 @@ function getOrCreateSlidesFolder() {
 }
 
 function handleSlideUpload(data) {
+  const nowMs = Date.now();
+  const slidesOpenMs = Date.parse("2027-02-23T00:00:00+05:30");
+  const slidesCloseMs = Date.parse("2027-02-24T23:59:59+05:30");
+  if (nowMs < slidesOpenMs) {
+    return jsonResponse({
+      ok: false,
+      error: "Slide submission opens on 23 Feb 2027 and closes on 24 Feb 2027.",
+    });
+  }
+  if (nowMs > slidesCloseMs) {
+    return jsonResponse({
+      ok: false,
+      error: "Slide submission closed on 24 Feb 2027.",
+    });
+  }
+
   const prn = String(data.prn || "").trim().toUpperCase();
   const rawName = String(data.fileName || "slides.pdf").trim();
   const mimeType = String(data.mimeType || "application/octet-stream");

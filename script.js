@@ -1159,7 +1159,30 @@
     });
   }
 
+  const SLIDES_OPEN_MS = Date.parse("2027-02-23T00:00:00+05:30");
+  const SLIDES_CLOSE_MS = Date.parse("2027-02-24T23:59:59+05:30");
+  function getSlidesWindowError() {
+    const now = Date.now();
+    if (now < SLIDES_OPEN_MS) {
+      return "Slide submission opens on 23 Feb 2027 and closes on 24 Feb 2027.";
+    }
+    if (now > SLIDES_CLOSE_MS) {
+      return "Slide submission closed on 24 Feb 2027.";
+    }
+    return "";
+  }
+
   if (slidesForm) {
+    const initialWindowErr = getSlidesWindowError();
+    if (initialWindowErr) {
+      if (slidesSubmitBtn) {
+        slidesSubmitBtn.disabled = true;
+        slidesSubmitBtn.textContent =
+          Date.now() < SLIDES_OPEN_MS ? "Opens 23 Feb 2027" : "Submission Closed";
+      }
+      setSlidesStatus(initialWindowErr, "");
+    }
+
     slidesForm.addEventListener("input", (e) => {
       if (e.target && e.target.matches("input")) {
         clearFieldError(e.target);
@@ -1168,6 +1191,11 @@
 
     slidesForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const windowErr = getSlidesWindowError();
+      if (windowErr) {
+        setSlidesStatus(windowErr, "error");
+        return;
+      }
       clearFieldError(slidesPrnInput);
       clearFieldError(slidesFileInput);
 
