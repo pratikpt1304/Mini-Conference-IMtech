@@ -842,11 +842,15 @@
     const rawFee = feeAmountEl ? feeAmountEl.textContent.replace(/[^\d.]/g, "") : "";
     if (rawUpi && !rawUpi.includes("[UPI_ID")) {
       const amtPart = rawFee ? `&am=${encodeURIComponent(rawFee)}` : "";
+      const upiUri = `upi://pay?pa=${encodeURIComponent(rawUpi)}&pn=${encodeURIComponent("IMTech Mini Conference")}${amtPart}&cu=INR&tn=${encodeURIComponent("IMTech Mini Conference Fee")}`;
       upiPayLink.removeAttribute("hidden");
-      upiPayLink.setAttribute(
-        "href",
-        `upi://pay?pa=${encodeURIComponent(rawUpi)}&pn=${encodeURIComponent("IMTech Mini Conference")}${amtPart}&cu=INR`
-      );
+      upiPayLink.setAttribute("href", upiUri);
+
+      if (upiQrImg) {
+        upiQrImg.hidden = false;
+        if (upiQrImg.nextElementSibling) upiQrImg.nextElementSibling.hidden = true;
+        upiQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUri)}`;
+      }
     } else {
       upiPayLink.setAttribute("hidden", "");
     }
