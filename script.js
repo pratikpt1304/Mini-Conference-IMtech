@@ -2,6 +2,7 @@
   // Paste your deployed Google Apps Script Web App URL here (Step 3)
   const APPS_SCRIPT_URL =
     "https://script.google.com/macros/s/AKfycbxIBnG2jkCaW7B1Kvg74HTajrqhGNRg1jiINJHTpyXcCY5CFbfiGwW1FW-vxBYlMC-y/exec";
+  const FEE_PENDING = true;
 
   const root = document.documentElement;
   root.setAttribute("data-theme", "dark");
@@ -276,7 +277,13 @@
     ctx.fillStyle = "rgba(242, 240, 235, 0.65)";
     ctx.font = `500 15px ${fontStack}`;
     ctx.fillText(`Saved: ${data.timestamp}`, 82, footerY);
-    ctx.fillText("Payment: Pending (verifies in 24 hrs) · Keep for check-in", width - 460, footerY);
+    ctx.fillText(
+      FEE_PENDING
+        ? "Fee: To be announced soon (pay once announced) · Keep for check-in"
+        : "Payment: Pending (verifies in 24 hrs) · Keep for check-in",
+      width - 520,
+      footerY
+    );
 
     const safeTeam = data.teamName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
     const safeNo = teamNo.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
@@ -785,7 +792,6 @@
       fail(abstractInput, `Abstract must be 150 words or fewer (currently ${words}).`);
     }
 
-    const FEE_PENDING = true;
     const utrEl = document.getElementById("utr-number");
     const paymentFileEl = document.getElementById("payment-proof");
     const utrVal = utrEl ? utrEl.value.trim().toUpperCase().replace(/\s+/g, "") : "";
@@ -1021,7 +1027,9 @@
         // Show success only after the Sheet save succeeds
         const teamNoLabel = result.teamNo ? `${result.teamNo} · ` : "";
         setStatus(
-          `Registration saved: ${teamNoLabel}"${result.teamName}". Your payment is pending and will be verified within 24 hours.`,
+          FEE_PENDING
+            ? `Registration saved: ${teamNoLabel}"${result.teamName}". Fee: To be announced soon (pay once announced).`
+            : `Registration saved: ${teamNoLabel}"${result.teamName}". Your payment is pending and will be verified within 24 hours.`,
           "success"
         );
         if (liveTeamsCountEl && liveTeamsPill) {
@@ -1029,7 +1037,12 @@
           liveTeamsCountEl.textContent = String(cur + 1);
           liveTeamsPill.removeAttribute("hidden");
         }
-        showToast(`"${result.teamName}" registered! Payment verifies in 24 hrs.`, "success");
+        showToast(
+          FEE_PENDING
+            ? `"${result.teamName}" registered! Fee: To be announced soon (pay once announced).`
+            : `"${result.teamName}" registered! Payment verifies in 24 hrs.`,
+          "success"
+        );
         if (submitBtn) {
           flashButtonDone(submitBtn, "✓ Registered!", "Submit registration");
         }
@@ -1053,7 +1066,9 @@
             `Team: ${result.teamName} (${payload.className})`,
             `Track: ${result.track}`,
             `Project: ${payload.projectTitle}`,
-            `Payment: Pending Verification (will be verified within 24 hrs)`,
+            FEE_PENDING
+              ? "Fee: To be announced soon (pay once announced)"
+              : "Payment: Pending Verification (will be verified within 24 hrs)",
             `Saved: ${savedTime}`,
             "Members:",
             memberLines,
@@ -1860,15 +1875,7 @@
           );
           return;
         }
-        const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
-        const payLabel =
-          result.paymentStatus === "Pending Verification"
-            ? "Pending (verifies in 24 hrs)"
-            : result.paymentStatus || "Pending (verifies in 24 hrs)";
-        setCheckResult(
-          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Payment: ${payLabel} · Slides: ${result.slideStatus}`,
-          "success"
-        );
+        setCheckResult(formatStatusSummary(result), "success");
 
         if (resultBoxEl && result.resultsPublished && result.result) {
           const r = result.result;
@@ -1961,7 +1968,7 @@
         `DTSTART:${dtStart}`,
         `DTEND:${dtEnd}`,
         "SUMMARY:INSPIRE 2027 · IMTech Student Mini Research Conference",
-        "DESCRIPTION:Compulsory for FY I.M.Tech students. 6 min talk + 2 min Q&A. Venue announced on event day.",
+        "DESCRIPTION:Compulsory for FY I.M.Tech students. 5 min talk + 2 min Q&A. Venue announced on event day.",
         "LOCATION:Sanjivani University (Venue announced on event day)",
         "END:VEVENT",
         "END:VCALENDAR",
@@ -2033,6 +2040,20 @@
     winnersSection.removeAttribute("hidden");
   }
 
+  function formatStatusSummary(result) {
+    const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
+    const isPending = !result.paymentStatus || result.paymentStatus === "Pending Verification";
+    const feeOrPayment =
+      FEE_PENDING && isPending
+        ? "Fee: To be announced soon (pay once announced)"
+        : `Payment: ${
+            result.paymentStatus === "Pending Verification"
+              ? "Pending (verifies in 24 hrs)"
+              : result.paymentStatus || "Pending (verifies in 24 hrs)"
+          }`;
+    return `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · ${feeOrPayment} · Slides: ${result.slideStatus}`;
+  }
+
   function refreshCheckedPrnSilently(prn) {
     if (!APPS_SCRIPT_URL || !PRN_REGEX.test(prn)) return;
     fetch(APPS_SCRIPT_URL, {
@@ -2043,15 +2064,7 @@
       .then((r) => r.json())
       .then((result) => {
         if (!result || result.ok !== true) return;
-        const noPrefix = result.teamNo ? `${result.teamNo} · ` : "";
-        const payLabel =
-          result.paymentStatus === "Pending Verification"
-            ? "Pending (verifies in 24 hrs)"
-            : result.paymentStatus || "Pending (verifies in 24 hrs)";
-        setCheckResult(
-          `${noPrefix}Team: "${result.teamName}" · Track: ${result.track} · Payment: ${payLabel} · Slides: ${result.slideStatus}`,
-          "success"
-        );
+        setCheckResult(formatStatusSummary(result), "success");
         if (resultBoxEl && result.resultsPublished && result.result) {
           const r = result.result;
           resultBoxEl.innerHTML = "";
