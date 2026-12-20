@@ -453,7 +453,7 @@
 
   if (supportsFinePointer && !prefersReducedMotion) {
     const tiltEls = document.querySelectorAll(
-      ".track-card, .stat-item, .announcement-card"
+      ".track-card, .stat-item, .announcement-card, .roadmap-card"
     );
     const maxTilt = 4;
 
