@@ -1956,13 +1956,22 @@ input[data-valid="true"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 16px 22px;
+  border-radius: 22px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  background: rgba(77, 163, 255, 0.06);
+  border: 1px solid rgba(77, 163, 255, 0.24);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .slide-template-note {
-  font-size: 0.88rem;
-  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .slides-countdown {
@@ -3112,4 +3121,55 @@ input[data-valid="true"] {
   .roadmap-card:nth-child(5) {
     grid-column: span 2;
   }
+}
+
+
+/* Apple Liquid Glass Forms, Upload Dropzones & Status Card */
+.form-card,
+.status-card,
+.faq-card,
+.contact-card,
+.team-card,
+.guest-card,
+.announcement-card {
+  border-radius: 26px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.form-card input[type="text"],
+.form-card input[type="tel"],
+.form-card input[type="email"],
+.form-card select,
+.form-card textarea,
+.status-card input[type="text"] {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus,
+.status-card input:focus {
+  background: rgba(77, 163, 255, 0.06);
+  border-color: rgba(77, 163, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.16);
+}
+
+.upload-pill {
+  border-radius: 16px;
+  border: 1px dashed rgba(77, 163, 255, 0.38);
+  background: rgba(77, 163, 255, 0.05);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+.upload-pill:hover {
+  border-color: var(--accent);
+  background: rgba(77, 163, 255, 0.1);
+  transform: translateY(-1px);
 }
