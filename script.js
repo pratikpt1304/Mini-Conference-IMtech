@@ -201,7 +201,7 @@
     // Header kicker
     ctx.fillStyle = "#4DA3FF";
     ctx.font = `700 15px ${fontStack}`;
-    ctx.fillText("SANJIVANI UNIVERSITY · IMTECH MINI CONFERENCE", 82, 98);
+    ctx.fillText("SANJIVANI UNIVERSITY · INSPIRE 2027 (CSE–AIML)", 82, 98);
 
     // Team Name
     ctx.fillStyle = "#F2F0EB";
@@ -842,7 +842,7 @@
     const rawFee = feeAmountEl ? feeAmountEl.textContent.replace(/[^\d.]/g, "") : "";
     if (rawUpi && !rawUpi.includes("[UPI_ID")) {
       const amtPart = rawFee ? `&am=${encodeURIComponent(rawFee)}` : "";
-      const upiUri = `upi://pay?pa=${encodeURIComponent(rawUpi)}&pn=${encodeURIComponent("IMTech Mini Conference")}${amtPart}&cu=INR&tn=${encodeURIComponent("IMTech Mini Conference Fee")}`;
+      const upiUri = `upi://pay?pa=${encodeURIComponent(rawUpi)}&pn=${encodeURIComponent("INSPIRE 2027 IMTech")}${amtPart}&cu=INR&tn=${encodeURIComponent("INSPIRE 2027 Mini Conference Fee")}`;
       upiPayLink.removeAttribute("hidden");
       upiPayLink.setAttribute("href", upiUri);
 
@@ -1040,7 +1040,7 @@
             .map((m, i) => `  ${i + 1}. ${m.name} (${m.prn})`)
             .join("\n");
           receiptTextEl.textContent = [
-            `IMTech Mini Conference · Sanjivani University (${teamNo})`,
+            `INSPIRE 2027 · IMTech (CSE–AIML), Sanjivani University (${teamNo})`,
             `Team: ${result.teamName} (${payload.className})`,
             `Track: ${result.track}`,
             `Project: ${payload.projectTitle}`,
@@ -1526,7 +1526,7 @@
       whatsappLinkEl.setAttribute(
         "href",
         `https://wa.me/91${tenDigit}?text=${encodeURIComponent(
-          "Hi, I have a question about the IMTech Mini Conference."
+          "Hi, I have a question about INSPIRE 2027 (IMTech Student Mini Research Conference)."
         )}`
       );
     } else {
@@ -1706,7 +1706,7 @@
       496
     );
     ctx.fillText(
-      `as a member of ${cert.teamNo ? cert.teamNo + " · " : ""}Team "${cert.teamName}" at the IMTech Mini Conference.`,
+      `as a member of ${cert.teamNo ? cert.teamNo + " · " : ""}Team "${cert.teamName}" at INSPIRE 2027 (IMTech Mini Research Conference).`,
       width / 2,
       534
     );
@@ -1946,7 +1946,7 @@
         `UID:imtech-mc-${y}${m}${d}@sanjivaniuniversity.edu`,
         `DTSTART:${dtStart}`,
         `DTEND:${dtEnd}`,
-        "SUMMARY:IMTech Mini Conference · Sanjivani University",
+        "SUMMARY:INSPIRE 2027 · IMTech Student Mini Research Conference",
         "DESCRIPTION:Compulsory for FY I.M.Tech students. 6 min talk + 2 min Q&A. Venue announced on event day.",
         "LOCATION:Sanjivani University (Venue announced on event day)",
         "END:VEVENT",

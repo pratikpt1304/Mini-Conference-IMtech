@@ -1,7 +1,7 @@
 {
-  "name": "IMTech Mini Conference · Sanjivani University",
-  "short_name": "IMTech Conf",
-  "description": "Official registration and schedule app for the IMTech Mini Conference at Sanjivani University.",
+  "name": "INSPIRE 2027 · IMTech Student Mini Research Conference",
+  "short_name": "INSPIRE 2027",
+  "description": "Official registration and schedule app for INSPIRE 2027 — Student Mini Research Conference by Integrated M.Tech (CSE–AIML), Sanjivani University.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
