@@ -49,7 +49,7 @@
     const specs = [
       { el: statEls[0], format: (p) => `~${Math.round(118 * p)}` },
       { el: statEls[1], format: (p) => `${Math.round(3 * p)}–${Math.round(4 * p)}` },
-      { el: statEls[2], format: (p) => `${Math.round(6 * p)} + ${Math.round(2 * p)}` },
+      { el: statEls[2], format: (p) => `${Math.round(5 * p)} + ${Math.round(2 * p)}` },
       { el: statEls[3], format: (p) => `${Math.round(8 * p)}` },
     ];
     const start = performance.now();
