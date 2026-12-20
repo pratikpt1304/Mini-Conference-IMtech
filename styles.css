@@ -3029,10 +3029,73 @@ input[data-valid="true"] {
 }
 
 .awards-pills {
-  margin-top: 14px;
+  margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
+}
+
+.pill,
+.awards-pills .pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(77, 163, 255, 0.1);
+  border: 1px solid rgba(77, 163, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.awards-pills .pill:hover {
+  background: rgba(77, 163, 255, 0.2);
+  border-color: rgba(147, 197, 253, 0.45);
+  transform: translateY(-2px);
+  color: #ffffff;
+}
+
+.guest-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 26px 24px;
+  background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(77, 163, 255, 0.16),
+      transparent 70%
+    ),
+    rgba(255, 255, 255, 0.04);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.guest-card:hover {
+  border-color: rgba(147, 197, 253, 0.45);
+  box-shadow: 0 26px 56px rgba(0, 102, 204, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.guest-card h3 {
+  margin: 4px 0 0;
+  font-size: 1.24rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.guest-card .team-role {
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
 }
 
 
