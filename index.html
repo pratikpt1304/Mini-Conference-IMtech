@@ -658,13 +658,14 @@
               <span class="pill">Instant Entry Pass</span>
               <span class="pill">Closes 20 Feb 2027</span>
             </div>
-            <h3>Registration opens soon</h3>
+            <h3>Ready to pitch your study?</h3>
             <p class="register-launcher-sub">
-              Team registration is currently locked while fee details are finalized. Check the Official WhatsApp Group or check back shortly.
+              Fill out your team details, join the Official WhatsApp Group, and unlock your digital Entry Pass. Fee will be announced soon.
             </p>
           </div>
-          <button type="button" id="open-register-form-btn" class="btn btn-primary register-launch-btn" disabled aria-disabled="true">
-            <span>Registration Locked (Soon)</span>
+          <button type="button" id="open-register-form-btn" class="btn btn-primary register-launch-btn">
+            <span>Start Registration</span>
+            <span class="launch-arrow" aria-hidden="true">→</span>
           </button>
         </div>
 
@@ -896,8 +897,8 @@
           </div>
 
           <fieldset class="members-fieldset payment-fieldset">
-            <legend>Registration Fee &amp; UPI Payment</legend>
-            <div class="payment-banner">
+            <legend>Registration Fee</legend>
+            <div class="payment-banner" hidden>
               <div class="payment-info">
                 <p class="payment-fee">Team Fee: <strong id="fee-amount">To be announced soon</strong></p>
                 <div class="upi-switch" role="tablist" aria-label="Choose UPI account">
@@ -941,10 +942,10 @@
               </div>
             </div>
             <p class="field-hint">
-              Pay once per team, then enter your 12-digit UTR / Transaction ID and upload the payment screenshot. Your payment will be verified within 24 hours.
+              <strong>Team Fee: To be announced soon.</strong> You can register your team now without payment—payment instructions will be shared on the Official WhatsApp Group once the fee is finalized.
             </p>
 
-            <div class="form-grid">
+            <div class="form-grid" hidden>
               <div class="field">
                 <label for="utr-number">12-digit UTR / Transaction ID</label>
                 <input
@@ -954,7 +955,6 @@
                   inputmode="numeric"
                   placeholder="e.g. 435112345678"
                   maxlength="16"
-                  required
                 />
               </div>
 
@@ -967,7 +967,6 @@
                     type="file"
                     class="upload-input"
                     accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"
-                    required
                   />
                   <div class="upload-badge" aria-hidden="true">
                     <span id="payment-ext" class="upload-ext">IMG</span>

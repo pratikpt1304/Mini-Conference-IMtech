@@ -785,21 +785,24 @@
       fail(abstractInput, `Abstract must be 150 words or fewer (currently ${words}).`);
     }
 
+    const FEE_PENDING = true;
     const utrEl = document.getElementById("utr-number");
     const paymentFileEl = document.getElementById("payment-proof");
     const utrVal = utrEl ? utrEl.value.trim().toUpperCase().replace(/\s+/g, "") : "";
     if (utrEl) utrEl.value = utrVal;
-    if (utrEl && !/^[A-Z0-9]{10,16}$/.test(utrVal)) {
+    if (!FEE_PENDING && utrEl && !/^[A-Z0-9]{10,16}$/.test(utrVal)) {
       fail(utrEl, "Enter a valid 12-digit UTR / Transaction ID.");
     }
 
     const paymentFile = paymentFileEl && paymentFileEl.files ? paymentFileEl.files[0] : null;
-    if (!paymentFile) {
-      fail(paymentFileEl, "Please upload your payment screenshot.");
-    } else if (!/\.(jpg|jpeg|png|webp|pdf)$/i.test(paymentFile.name)) {
-      fail(paymentFileEl, "Only .jpg, .png, .webp, or .pdf files are allowed.");
-    } else if (paymentFile.size > 10 * 1024 * 1024) {
-      fail(paymentFileEl, "Payment screenshot must be 10 MB or smaller.");
+    if (!FEE_PENDING) {
+      if (!paymentFile) {
+        fail(paymentFileEl, "Please upload your payment screenshot.");
+      } else if (!/\.(jpg|jpeg|png|webp|pdf)$/i.test(paymentFile.name)) {
+        fail(paymentFileEl, "Only .jpg, .png, .webp, or .pdf files are allowed.");
+      } else if (paymentFile.size > 10 * 1024 * 1024) {
+        fail(paymentFileEl, "Payment screenshot must be 10 MB or smaller.");
+      }
     }
 
     if (firstInvalid) {
@@ -970,16 +973,18 @@
 
       try {
         const paymentFile = payload.paymentFile;
-        const paymentBase64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const raw = String(reader.result || "");
-            const idx = raw.indexOf(",");
-            resolve(idx >= 0 ? raw.slice(idx + 1) : raw);
-          };
-          reader.onerror = () => reject(new Error("Could not read payment screenshot."));
-          reader.readAsDataURL(paymentFile);
-        });
+        const paymentBase64 = paymentFile
+          ? await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const raw = String(reader.result || "");
+                const idx = raw.indexOf(",");
+                resolve(idx >= 0 ? raw.slice(idx + 1) : raw);
+              };
+              reader.onerror = () => reject(new Error("Could not read payment screenshot."));
+              reader.readAsDataURL(paymentFile);
+            })
+          : "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
         const sendBody = {
           teamName: payload.teamName,
@@ -991,9 +996,9 @@
           track: payload.track,
           projectTitle: payload.projectTitle,
           abstract: payload.abstract,
-          utrNumber: payload.utrNumber,
-          paymentFileName: paymentFile.name,
-          paymentMimeType: paymentFile.type || "image/jpeg",
+          utrNumber: payload.utrNumber || `FEETBC${String(Date.now()).slice(-6)}`,
+          paymentFileName: paymentFile ? paymentFile.name : "fee-tbc.png",
+          paymentMimeType: paymentFile ? paymentFile.type || "image/jpeg" : "image/png",
           paymentBase64,
         };
 
@@ -1389,7 +1394,7 @@
   const openRegisterFormBtn = document.getElementById("open-register-form-btn");
   const closeRegisterFormBtn = document.getElementById("close-register-form-btn");
 
-  const REGISTRATION_LOCKED = true;
+  const REGISTRATION_LOCKED = false;
   const openRegistrationForm = (focusFirst = true) => {
     if (REGISTRATION_LOCKED) {
       showToast("Registration is currently locked. Fee will be announced soon.");
