@@ -677,11 +677,33 @@ body::-webkit-scrollbar,
   color: var(--accent);
 }
 
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  background: rgba(77, 163, 255, 0.1);
+  border: 1px solid rgba(77, 163, 255, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
 .hero-title {
   margin: 0 0 18px;
-  font-size: clamp(2.4rem, 7vw, 4.4rem);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.6rem, 7.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 28px rgba(77, 163, 255, 0.22));
   font-weight: 700;
 }
 
@@ -744,30 +766,40 @@ body::-webkit-scrollbar,
 }
 
 .stat-item {
+  position: relative;
+  overflow: hidden;
   display: grid;
-  gap: 2px;
-  padding: 16px 18px;
+  gap: 3px;
+  padding: 18px 18px;
   border-radius: 22px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight);
-  backdrop-filter: blur(var(--blur));
-  -webkit-backdrop-filter: blur(var(--blur));
+  background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(77, 163, 255, 0.18),
+      transparent 70%
+    ),
+    rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
   transform-style: preserve-3d;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .stat-item:hover {
-  border-color: var(--accent);
-  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  border-color: rgba(147, 197, 253, 0.45);
+  box-shadow: 0 22px 46px rgba(0, 102, 204, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .stat-value {
-  font-size: 1.35rem;
+  font-size: 1.42rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--accent);
+  background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   font-variant-numeric: tabular-nums;
 }
 
