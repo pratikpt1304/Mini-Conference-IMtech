@@ -3334,3 +3334,257 @@ input[data-valid="true"] {
   background: rgba(77, 163, 255, 0.1);
   transform: translateY(-1px);
 }
+
+
+/* Duolingo / Learning-Path Quest Roadmap (Apple Liquid Glass) */
+.quest-progress-bar {
+  padding: 16px 22px;
+  border-radius: 22px;
+  margin-bottom: 28px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  display: grid;
+  gap: 10px;
+}
+
+.quest-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quest-progress-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quest-sync-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+.quest-sync-link:hover {
+  text-decoration: underline;
+}
+
+.quest-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.quest-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #3b82f6);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.6);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quest-path {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.quest-step {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.quest-node-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quest-node {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.quest-node .qn-check,
+.quest-node .qn-lock {
+  display: none;
+}
+
+.quest-step.is-active .quest-node {
+  color: #ffffff;
+  background: linear-gradient(145deg, #60a5fa, #2563eb);
+  border: 2px solid #93c5fd;
+  box-shadow: 0 8px 0 #1e40af, 0 0 28px rgba(59, 130, 246, 0.65);
+  animation: questPulse 2.4s infinite ease-in-out;
+}
+
+.quest-step.is-done .quest-node {
+  color: #052e16;
+  background: linear-gradient(145deg, #6ee7b7, #10b981);
+  border: 2px solid #a7f3d0;
+  box-shadow: 0 6px 0 #047857, 0 0 22px rgba(16, 185, 129, 0.45);
+}
+
+.quest-step.is-done .quest-node .qn-num {
+  display: none;
+}
+
+.quest-step.is-done .quest-node .qn-check {
+  display: inline;
+  font-size: 1.35rem;
+}
+
+.quest-step.is-locked .quest-node {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.quest-step.is-locked .quest-node .qn-num {
+  display: none;
+}
+
+.quest-step.is-locked .quest-node .qn-lock {
+  display: inline;
+  font-size: 1.05rem;
+  opacity: 0.75;
+}
+
+.quest-connector {
+  width: 4px;
+  flex: 1;
+  min-height: 28px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.16) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+.quest-step.is-done .quest-connector {
+  background: linear-gradient(to bottom, #10b981, #3b82f6);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+}
+
+.quest-card {
+  padding: 22px 24px;
+  border-radius: 24px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.quest-step.is-active .quest-card {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.16), transparent 60%),
+    rgba(255, 255, 255, 0.055);
+}
+
+.quest-step.is-done .quest-card {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.12), transparent 60%),
+    rgba(255, 255, 255, 0.04);
+}
+
+.quest-step.is-locked .quest-card {
+  opacity: 0.62;
+}
+
+.quest-step.is-locked .quest-card:hover {
+  opacity: 0.85;
+}
+
+.quest-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quest-state-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.quest-step.is-active .quest-state-pill {
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.28);
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+.quest-step.is-done .quest-state-pill {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.quest-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.quest-card p {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.quest-step.is-locked .roadmap-link {
+  opacity: 0.7;
+}
+
+@keyframes questPulse {
+  0%, 100% {
+    box-shadow: 0 8px 0 #1e40af, 0 0 22px rgba(59, 130, 246, 0.55);
+  }
+  50% {
+    box-shadow: 0 8px 0 #1e40af, 0 0 38px rgba(56, 189, 248, 0.9);
+  }
+}
+
+@media (min-width: 820px) {
+  .quest-step:nth-child(even) .quest-card {
+    margin-left: 48px;
+  }
+  .quest-step:nth-child(odd) .quest-card {
+    margin-right: 48px;
+  }
+}

@@ -2156,6 +2156,113 @@
     if (!document.hidden) syncLiveSheetState();
   });
 
+  // -------------------------------------------------------
+  // Duolingo-style Learning Path Quest Roadmap
+  // -------------------------------------------------------
+  const QUEST_KEY = "inspire_quest_step";
+  const questSteps = Array.from(document.querySelectorAll(".quest-step[data-step]"));
+  const questProgressLabel = document.getElementById("quest-progress-label");
+  const questMeterFill = document.getElementById("quest-meter-fill");
+
+  function getQuestStep() {
+    try {
+      const saved = parseInt(localStorage.getItem(QUEST_KEY) || "1", 10);
+      return Number.isFinite(saved) && saved >= 1 && saved <= 6 ? saved : 1;
+    } catch (_) {
+      return 1;
+    }
+  }
+
+  function renderQuestPath(activeStep) {
+    const doneCount = Math.min(5, Math.max(0, activeStep - 1));
+    if (questMeterFill) {
+      questMeterFill.style.width = `${doneCount === 0 ? 10 : doneCount * 20}%`;
+    }
+    if (questProgressLabel) {
+      questProgressLabel.textContent =
+        doneCount >= 5
+          ? "All 5 Steps Completed! Ready for INSPIRE 2027 🎉"
+          : `Step ${activeStep} of 5 · ${doneCount} / 5 completed`;
+    }
+    questSteps.forEach((el) => {
+      const n = parseInt(el.getAttribute("data-step") || "1", 10);
+      const pill = el.querySelector(".quest-state-pill");
+      el.classList.remove("is-done", "is-active", "is-locked");
+      if (n < activeStep) {
+        el.classList.add("is-done");
+        if (pill) pill.textContent = "Completed ✓";
+      } else if (n === activeStep) {
+        el.classList.add("is-active");
+        if (pill) pill.textContent = "Current Step";
+      } else {
+        el.classList.add("is-locked");
+        if (pill) pill.textContent = `Locked · Step 0${n - 1} First`;
+      }
+    });
+  }
+
+  function advanceQuestTo(targetStep) {
+    const current = getQuestStep();
+    if (targetStep > current) {
+      try {
+        localStorage.setItem(QUEST_KEY, String(targetStep));
+      } catch (_) {}
+      renderQuestPath(targetStep);
+    }
+  }
+
+  if (questSteps.length) {
+    renderQuestPath(getQuestStep());
+
+    document.querySelectorAll("[data-quest-action]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const stepNum = parseInt(btn.getAttribute("data-quest-action") || "1", 10);
+        const current = getQuestStep();
+        if (stepNum > current) {
+          e.preventDefault();
+          showToast(`Complete Step 0${stepNum - 1} first to unlock Step 0${stepNum}.`);
+        }
+      });
+    });
+
+    const samplePptLink = document.querySelector('a[href*="Sample-Deck.pptx"]');
+    if (samplePptLink) {
+      samplePptLink.addEventListener("click", () => {
+        if (getQuestStep() >= 2) advanceQuestTo(3);
+      });
+    }
+
+    const receiptCardEl = document.getElementById("receipt-card");
+    if (receiptCardEl && "MutationObserver" in window) {
+      new MutationObserver(() => {
+        if (!receiptCardEl.hasAttribute("hidden")) advanceQuestTo(2);
+      }).observe(receiptCardEl, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    const slidesStatusEl = document.getElementById("slides-status");
+    if (slidesStatusEl && "MutationObserver" in window) {
+      new MutationObserver(() => {
+        if (slidesStatusEl.classList.contains("is-success")) advanceQuestTo(4);
+      }).observe(slidesStatusEl, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    if (checkStatusResult && "MutationObserver" in window) {
+      new MutationObserver(() => {
+        if (!checkStatusResult.classList.contains("is-success")) return;
+        const txt = checkStatusResult.textContent || "";
+        let next = 2;
+        if (/View Uploaded Slides|Submitted/i.test(txt)) next = 4;
+        if (/Rank\s*#/i.test(txt) || /Total\s*Score/i.test(txt)) next = 5;
+        advanceQuestTo(next);
+      }).observe(checkStatusResult, { attributes: true, childList: true, subtree: true });
+    }
+
+    const dlCertBtn = document.getElementById("download-cert-btn");
+    if (dlCertBtn) {
+      dlCertBtn.addEventListener("click", () => advanceQuestTo(6));
+    }
+  }
+
   // Register PWA Service Worker (always check for fresh sw.js)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
