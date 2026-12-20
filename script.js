@@ -936,6 +936,10 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (REGISTRATION_LOCKED) {
+        setStatus("Registration is currently locked. Fee details will be announced soon.", "error");
+        return;
+      }
       const payload = validateForm();
       if (!payload) return;
 
@@ -1385,7 +1389,12 @@
   const openRegisterFormBtn = document.getElementById("open-register-form-btn");
   const closeRegisterFormBtn = document.getElementById("close-register-form-btn");
 
+  const REGISTRATION_LOCKED = true;
   const openRegistrationForm = (focusFirst = true) => {
+    if (REGISTRATION_LOCKED) {
+      showToast("Registration is currently locked. Fee will be announced soon.");
+      return;
+    }
     if (!form) return;
     if (registerLauncher) registerLauncher.setAttribute("hidden", "");
     if (form.hasAttribute("hidden")) {
