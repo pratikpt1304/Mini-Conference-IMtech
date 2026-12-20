@@ -2222,24 +2222,46 @@ input[data-valid="true"] {
 
 /* Event Management Team */
 .team-card {
+  position: relative;
+  overflow: hidden;
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 28px 22px 24px;
+  background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(77, 163, 255, 0.16),
+      transparent 70%
+    ),
+    rgba(255, 255, 255, 0.04);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.team-card:hover {
+  border-color: rgba(147, 197, 253, 0.45);
+  box-shadow: 0 26px 56px rgba(0, 102, 204, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .team-avatar {
-  width: 88px;
-  height: 88px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
-  border: 2px solid rgba(77, 163, 255, 0.55);
-  background: radial-gradient(circle at 30% 30%, rgba(77, 163, 255, 0.25), rgba(255, 255, 255, 0.05));
+  border: 2px solid rgba(96, 165, 250, 0.65);
+  background: radial-gradient(circle at 30% 30%, rgba(77, 163, 255, 0.28), rgba(15, 23, 42, 0.85));
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
-  box-shadow: 0 8px 24px rgba(77, 163, 255, 0.2);
+  margin-bottom: 4px;
+  box-shadow: 0 10px 28px rgba(59, 130, 246, 0.28), 0 0 0 4px rgba(77, 163, 255, 0.08);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.team-card:hover .team-avatar {
+  transform: scale(1.06);
+  box-shadow: 0 14px 34px rgba(59, 130, 246, 0.4), 0 0 0 5px rgba(77, 163, 255, 0.16);
 }
 
 .team-avatar img {
@@ -2249,37 +2271,50 @@ input[data-valid="true"] {
 }
 
 .team-initials {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.02em;
+  color: #93c5fd;
+  letter-spacing: 0.03em;
 }
 
 .team-card h3 {
   margin: 0;
-  font-size: 1.18rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .team-role {
   margin: 0;
-  font-size: 0.88rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--accent);
+  color: #93c5fd;
+  background: rgba(77, 163, 255, 0.12);
+  border: 1px solid rgba(77, 163, 255, 0.26);
 }
 
 .team-phone {
   display: inline-flex;
   align-items: center;
-  padding: 5px 14px;
-  margin-top: 4px;
+  padding: 6px 15px;
+  margin-top: 2px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.team-phone:hover {
+  background: rgba(77, 163, 255, 0.16);
+  border-color: rgba(77, 163, 255, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .team-phone:hover {
@@ -2474,17 +2509,26 @@ input[data-valid="true"] {
 
 .contact-item {
   display: grid;
-  gap: 2px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid var(--divider);
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+.contact-item:hover {
+  background: rgba(77, 163, 255, 0.07);
+  border-color: rgba(77, 163, 255, 0.28);
+  transform: translateX(3px);
 }
 
 .contact-label {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: #93c5fd;
 }
 
 .site-footer {
