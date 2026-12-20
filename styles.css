@@ -1064,56 +1064,82 @@ body::-webkit-scrollbar,
   color: var(--text-muted);
 }
 
-/* Schedule Timeline */
+/* Schedule Timeline — Apple Liquid Glass Bento */
+.schedule-card {
+  padding: 28px 26px;
+  border-radius: 26px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
 .timeline {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 24px;
   display: grid;
-  gap: 22px;
-  border-left: 2px solid var(--divider);
+  gap: 14px;
+  border-left: 2px solid rgba(77, 163, 255, 0.24);
 }
 
 .timeline-item {
   position: relative;
   display: grid;
-  gap: 6px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--divider);
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+.timeline-item:hover {
+  background: rgba(77, 163, 255, 0.07);
+  border-color: rgba(77, 163, 255, 0.28);
+  transform: translateX(4px);
 }
 
 .timeline-item::before {
   content: "";
   position: absolute;
-  left: -29px;
-  top: 4px;
+  left: -31px;
+  top: 22px;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--accent);
+  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
   border: 2px solid var(--bg);
 }
 
-.timeline-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
 .timeline-time {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #93c5fd;
+  background: rgba(77, 163, 255, 0.14);
+  border: 1px solid rgba(77, 163, 255, 0.28);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .timeline-body h3 {
-  margin: 0 0 4px;
+  margin: 2px 0 4px;
   font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .timeline-body p {
   margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
   color: var(--text-muted);
 }
 
@@ -2876,12 +2902,22 @@ input[data-valid="true"] {
 .day-programme-summary {
   cursor: pointer;
   font-weight: 600;
-  font-size: 0.94rem;
-  color: var(--accent);
+  font-size: 0.88rem;
+  color: #93c5fd;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(77, 163, 255, 0.12);
+  border: 1px solid rgba(77, 163, 255, 0.28);
   list-style: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.day-programme-summary:hover {
+  color: #ffffff;
+  background: rgba(77, 163, 255, 0.24);
 }
 
 .day-programme-summary::-webkit-details-marker {
