@@ -1,12 +1,12 @@
-const CACHE_NAME = "imtech-mc-v86";
+const CACHE_NAME = "imtech-mc-v87";
 const ASSETS = [
   "/",
   "/index.html",
   "/styles.css",
   "/script.js",
-  "/manifest.webmanifest",
-  "/icon-192.png",
-  "/icon-512.png",
+  "/manifest.webmanifest?v=87",
+  "/icon-192.png?v=87",
+  "/icon-512.png?v=87",
 ];
 
 self.addEventListener("install", (event) => {
@@ -38,7 +38,9 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/" ||
     url.pathname.endsWith(".html") ||
     url.pathname.endsWith(".css") ||
-    url.pathname.endsWith(".js")
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".webmanifest") ||
+    url.pathname.endsWith(".png")
       ? new Request(event.request, { cache: "no-cache" })
       : event.request;
 
