@@ -1881,17 +1881,26 @@ input[data-valid="true"] {
 /* FAQ Accordion */
 .faq-card {
   display: grid;
-  gap: 0;
-  padding: 10px 26px;
+  gap: 12px;
+  padding: 20px;
 }
 
 .faq-item {
-  border-bottom: 1px solid var(--divider);
-  padding: 18px 0;
+  border-radius: 18px;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
 }
 
-.faq-item:last-child {
-  border-bottom: none;
+.faq-item:hover {
+  background: rgba(77, 163, 255, 0.06);
+  border-color: rgba(77, 163, 255, 0.28);
+}
+
+.faq-item[open] {
+  background: rgba(77, 163, 255, 0.08);
+  border-color: rgba(77, 163, 255, 0.36);
 }
 
 .faq-item summary {
@@ -1911,20 +1920,33 @@ input[data-valid="true"] {
 
 .faq-item summary::after {
   content: "+";
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--accent);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #93c5fd;
+  background: rgba(77, 163, 255, 0.14);
+  border: 1px solid rgba(77, 163, 255, 0.28);
   flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .faq-item[open] summary::after {
   content: "−";
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .faq-item p {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 
 /* =========================================================
