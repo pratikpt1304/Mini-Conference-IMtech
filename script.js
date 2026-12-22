@@ -1183,15 +1183,15 @@
     });
   }
 
-  const SLIDES_OPEN_MS = Date.parse("2027-02-23T00:00:00+05:30");
-  const SLIDES_CLOSE_MS = Date.parse("2027-02-24T23:59:59+05:30");
+  const SLIDES_OPEN_MS = Date.parse("2027-03-22T00:00:00+05:30");
+  const SLIDES_CLOSE_MS = Date.parse("2027-03-23T23:59:59+05:30");
   function getSlidesWindowError() {
     const now = Date.now();
     if (now < SLIDES_OPEN_MS) {
-      return "Slide submission opens on 23 Feb 2027 and closes on 24 Feb 2027.";
+      return "Slide submission opens on 22 Mar 2027 and closes on 23 Mar 2027.";
     }
     if (now > SLIDES_CLOSE_MS) {
-      return "Slide submission closed on 24 Feb 2027.";
+      return "Slide submission closed on 23 Mar 2027.";
     }
     return "";
   }
@@ -1235,16 +1235,16 @@
 
       if (cdLabel) {
         if (mode === "closed") {
-          cdLabel.textContent = "PPT submission closed (24 Feb 2027)";
+          cdLabel.textContent = "PPT submission closed (23 Mar 2027)";
         } else {
-          cdLabel.textContent = "PPT submission closes in (24 Feb 2027)";
+          cdLabel.textContent = "PPT submission closes in (23 Mar 2027)";
         }
       }
 
       if (slidesSubmitBtn && slidesSubmitBtn.textContent !== "Uploading...") {
         if (mode === "upcoming") {
           slidesSubmitBtn.disabled = true;
-          slidesSubmitBtn.textContent = "Opens 23 Feb 2027";
+          slidesSubmitBtn.textContent = "Opens 22 Mar 2027";
         } else if (mode === "closed") {
           slidesSubmitBtn.disabled = true;
           slidesSubmitBtn.textContent = "Submission Closed";
