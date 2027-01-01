@@ -2276,6 +2276,33 @@
     }
   }
 
+  // -------------------------------------------------------
+  // Video Guides Hub playlist switching
+  // -------------------------------------------------------
+  const guidePlayer = document.getElementById("guide-player");
+  const guideTitleEl = document.getElementById("guide-current-title");
+  const guideDlLink = document.getElementById("guide-download-link");
+  const guideItems = document.querySelectorAll(".guide-item[data-video]");
+  if (guidePlayer && guideItems.length) {
+    guideItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        const src = item.getAttribute("data-video");
+        const title = item.getAttribute("data-title") || "";
+        if (!src) return;
+        guideItems.forEach((el) => {
+          el.classList.remove("is-active");
+          el.setAttribute("aria-selected", "false");
+        });
+        item.classList.add("is-active");
+        item.setAttribute("aria-selected", "true");
+        guidePlayer.src = src;
+        guidePlayer.play().catch(() => {});
+        if (guideTitleEl) guideTitleEl.textContent = title;
+        if (guideDlLink) guideDlLink.setAttribute("href", src);
+      });
+    });
+  }
+
   // Register PWA Service Worker (always check for fresh sw.js)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

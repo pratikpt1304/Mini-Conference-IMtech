@@ -3588,3 +3588,134 @@ input[data-valid="true"] {
     margin-right: 48px;
   }
 }
+
+
+/* Apple Liquid Glass Video Guides Hub */
+.guides-hub {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 26px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.guides-list {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.guide-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+.guide-item:hover {
+  background: rgba(77, 163, 255, 0.08);
+  border-color: rgba(77, 163, 255, 0.3);
+  transform: translateX(3px);
+}
+
+.guide-item.is-active {
+  background: rgba(77, 163, 255, 0.14);
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 102, 204, 0.22);
+}
+
+.guide-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #93c5fd;
+  background: rgba(77, 163, 255, 0.14);
+  border: 1px solid rgba(77, 163, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.guide-item.is-active .guide-num {
+  color: #ffffff;
+  background: linear-gradient(135deg, #4da3ff, #0066cc);
+  border-color: transparent;
+}
+
+.guide-meta {
+  display: grid;
+  gap: 2px;
+}
+
+.guide-meta strong {
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+.guide-meta small {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.guides-stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.guide-phone-frame {
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 9 / 16;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #050811;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55);
+}
+
+.guide-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.guide-stage-bar {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guide-current-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+@media (min-width: 860px) {
+  .guides-hub {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+  }
+}

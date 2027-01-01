@@ -100,6 +100,7 @@
         <a href="#rules">Rules</a>
         <a href="#schedule">Schedule</a>
         <a href="#slides">Slides</a>
+        <a href="#guides">Guides</a>
         <a href="#contact">Contact</a>
       </div>
 
@@ -303,6 +304,88 @@
               <a href="#status-check" class="roadmap-link" data-quest-action="5">Check results →</a>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Video Guides -->
+    <section id="guides" class="section" aria-labelledby="guides-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Walkthroughs · 6 Short Videos</p>
+          <h2 id="guides-title" class="section-title">Video guides.</h2>
+          <p class="section-lead">
+            Quick step-by-step screen guides for registration, slide upload, status checks, and certificates.
+          </p>
+        </div>
+
+        <div class="glass-card guides-hub">
+          <div class="guides-list" role="tablist" aria-label="Select tutorial video">
+            <button type="button" class="guide-item is-active" data-video="videos/01-overview.mp4" data-title="01 · What is INSPIRE 2027?" role="tab" aria-selected="true">
+              <span class="guide-num">01</span>
+              <span class="guide-meta">
+                <strong>What is INSPIRE 2027?</strong>
+                <small>Overview, roadmap &amp; schedule</small>
+              </span>
+            </button>
+
+            <button type="button" class="guide-item" data-video="videos/02-how-to-register.mp4" data-title="02 · How to register your team" role="tab" aria-selected="false">
+              <span class="guide-num">02</span>
+              <span class="guide-meta">
+                <strong>How to register your team</strong>
+                <small>Team details, PRNs, track &amp; WhatsApp gate</small>
+              </span>
+            </button>
+
+            <button type="button" class="guide-item" data-video="videos/03-tracks-and-rules.mp4" data-title="03 · Tracks, rules and marking" role="tab" aria-selected="false">
+              <span class="guide-num">03</span>
+              <span class="guide-meta">
+                <strong>Tracks, rules &amp; marking</strong>
+                <small>5 tracks, 5+2 min talk &amp; 100-pt rubric</small>
+              </span>
+            </button>
+
+            <button type="button" class="guide-item" data-video="videos/04-upload-slides.mp4" data-title="04 · How to upload your slides" role="tab" aria-selected="false">
+              <span class="guide-num">04</span>
+              <span class="guide-meta">
+                <strong>How to upload your slides</strong>
+                <small>Sample PPT, max 8 slides &amp; 22–23 Mar window</small>
+              </span>
+            </button>
+
+            <button type="button" class="guide-item" data-video="videos/05-status-and-certificate.mp4" data-title="05 · Check status, results and certificate" role="tab" aria-selected="false">
+              <span class="guide-num">05</span>
+              <span class="guide-meta">
+                <strong>Status, results &amp; certificate</strong>
+                <small>Verify PRN, rank &amp; digital certificate</small>
+              </span>
+            </button>
+
+            <button type="button" class="guide-item" data-video="videos/06-help-and-contact.mp4" data-title="06 · FAQ and who to contact" role="tab" aria-selected="false">
+              <span class="guide-num">06</span>
+              <span class="guide-meta">
+                <strong>FAQ &amp; who to contact</strong>
+                <small>Quick answers, team &amp; WhatsApp support</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="guides-stage">
+            <div class="guide-phone-frame">
+              <video
+                id="guide-player"
+                class="guide-video"
+                src="videos/01-overview.mp4"
+                controls
+                playsinline
+                preload="metadata"
+              ></video>
+            </div>
+            <div class="guide-stage-bar">
+              <span id="guide-current-title" class="guide-current-title">01 · What is INSPIRE 2027?</span>
+              <a id="guide-download-link" href="videos/01-overview.mp4" download class="btn btn-secondary btn-sm">Download MP4</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
